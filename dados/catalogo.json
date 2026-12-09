@@ -1,0 +1,580 @@
+{
+  "categorias": [
+    {
+      "id": "int-salgados",
+      "linha": "integral",
+      "nome": "Recheios salgados",
+      "picto": "salgados",
+      "chamada": "Não assados, congelados, tamanho lanche. Assar em forno quente a 180 °C até o ponto da sua preferência."
+    },
+    {
+      "id": "int-doces",
+      "linha": "integral",
+      "nome": "Recheios doces",
+      "picto": "doces",
+      "chamada": "Não assados, congelados, tamanho lanche. Assar em forno quente a 180 °C até o ponto da sua preferência."
+    },
+    {
+      "id": "int-empadas",
+      "linha": "integral",
+      "nome": "Empadas",
+      "picto": "empadas",
+      "chamada": "Assadas, tamanho lanche. Podem ser congeladas."
+    },
+    {
+      "id": "fin-empadas",
+      "linha": "fina",
+      "nome": "Empadas",
+      "picto": "empadas",
+      "chamada": "Assados, tamanho lanche, podem ser congelados."
+    },
+    {
+      "id": "fin-kibes",
+      "linha": "fina",
+      "nome": "Kibes",
+      "picto": "kibes",
+      "chamada": "Assados, tamanho lanche, podem ser congelados."
+    },
+    {
+      "id": "fin-esfirras",
+      "linha": "fina",
+      "nome": "Esfirras",
+      "picto": "esfirras",
+      "chamada": "Assados, tamanho lanche, podem ser congelados."
+    }
+  ],
+  "itens": [
+    {
+      "id": "int-queijo-minas",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Queijo Minas",
+      "descricao": "Queijo minas fresco, suave.",
+      "palavrasChave": [
+        "branco",
+        "congelado",
+        "congelar",
+        "integral",
+        "minas",
+        "queijo",
+        "sem carne",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/queijo-minas.webp"
+    },
+    {
+      "id": "int-ricota-temperada",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Ricota Temperada",
+      "descricao": "Ricota temperada com ervas, recheio leve.",
+      "palavrasChave": [
+        "congelado",
+        "congelar",
+        "ervas",
+        "integral",
+        "leve",
+        "ricota",
+        "sem carne",
+        "temperada",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/ricota-temperada.webp"
+    },
+    {
+      "id": "int-carne-com-queijo",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Carne com Queijo",
+      "descricao": "Carne moída temperada com queijo.",
+      "palavrasChave": [
+        "bovina",
+        "carne",
+        "congelado",
+        "congelar",
+        "integral",
+        "moida",
+        "queijo"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/carne-com-queijo.webp"
+    },
+    {
+      "id": "int-frango-com-queijo",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Frango com Queijo",
+      "descricao": "Frango desfiado com queijo.",
+      "palavrasChave": [
+        "ave",
+        "congelado",
+        "congelar",
+        "desfiado",
+        "frango",
+        "galinha",
+        "integral",
+        "queijo"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/frango-com-queijo.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-frango-com-catupiry",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Frango com Catupiry",
+      "descricao": "Frango desfiado com catupiry.",
+      "palavrasChave": [
+        "ave",
+        "catupiry",
+        "congelado",
+        "congelar",
+        "cremoso",
+        "frango",
+        "galinha",
+        "integral",
+        "requeijao"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/frango-com-catupiry.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-frango-com-azeitona",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Frango com Azeitona",
+      "descricao": "Frango desfiado com azeitona picada.",
+      "palavrasChave": [
+        "ave",
+        "azeitona",
+        "congelado",
+        "congelar",
+        "frango",
+        "galinha",
+        "integral"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/frango-com-azeitona.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-palmito",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Palmito",
+      "descricao": "Palmito picado e refogado.",
+      "palavrasChave": [
+        "congelado",
+        "congelar",
+        "integral",
+        "palmito",
+        "sem carne",
+        "vegano",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/palmito.webp"
+    },
+    {
+      "id": "int-abobrinha-com-queijo",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Abobrinha com Queijo",
+      "descricao": "Abobrinha refogada temperada, com queijo.",
+      "palavrasChave": [
+        "abobrinha",
+        "congelado",
+        "congelar",
+        "integral",
+        "legume",
+        "queijo",
+        "sem carne",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/abobrinha-com-queijo.webp"
+    },
+    {
+      "id": "int-jilo-com-queijo",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Jiló com Queijo",
+      "descricao": "Jiló refogado temperado, com queijo.",
+      "palavrasChave": [
+        "amargo",
+        "congelado",
+        "congelar",
+        "integral",
+        "jilo",
+        "legume",
+        "queijo",
+        "sem carne",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/jilo-com-queijo.webp"
+    },
+    {
+      "id": "int-brocolis-com-milho-e-queijo",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Brócolis com Milho e Queijo",
+      "descricao": "Brócolis e milho verde refogados, temperados, com queijo.",
+      "palavrasChave": [
+        "brocolis",
+        "congelado",
+        "congelar",
+        "integral",
+        "legume",
+        "milho",
+        "queijo",
+        "sem carne",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/brocolis-com-milho-e-queijo.webp"
+    },
+    {
+      "id": "int-berinjela-com-uva-passa",
+      "linha": "integral",
+      "categoria": "int-salgados",
+      "nome": "Berinjela com Uva-passa",
+      "descricao": "Berinjela refogada, temperada, com uva passas.",
+      "palavrasChave": [
+        "agridoce",
+        "berinjela",
+        "congelado",
+        "congelar",
+        "integral",
+        "legume",
+        "sem carne",
+        "uva passa",
+        "uva-passa",
+        "vegetariano"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/berinjela-com-uva-passa.webp"
+    },
+    {
+      "id": "int-banana-com-chocolate",
+      "linha": "integral",
+      "categoria": "int-doces",
+      "nome": "Banana com Chocolate",
+      "descricao": "Banana com chocolate ao leite.",
+      "palavrasChave": [
+        "banana",
+        "chocolate",
+        "congelado",
+        "congelar",
+        "doce",
+        "integral",
+        "sobremesa"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/banana-com-chocolate.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-banana-queijo-e-canela",
+      "linha": "integral",
+      "categoria": "int-doces",
+      "nome": "Banana, Queijo e Canela",
+      "descricao": "Banana com queijo e canela.",
+      "palavrasChave": [
+        "banana",
+        "canela",
+        "congelado",
+        "congelar",
+        "doce",
+        "integral",
+        "queijo",
+        "sobremesa"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/banana-queijo-e-canela.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-abacaxi-com-queijo",
+      "linha": "integral",
+      "categoria": "int-doces",
+      "nome": "Abacaxi com Queijo",
+      "descricao": "Abacaxi em calda leve com queijo.",
+      "palavrasChave": [
+        "abacaxi",
+        "congelado",
+        "congelar",
+        "doce",
+        "fruta",
+        "integral",
+        "queijo",
+        "sobremesa"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/abacaxi-com-queijo.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-maca-com-canela",
+      "linha": "integral",
+      "categoria": "int-doces",
+      "nome": "Maçã com Canela",
+      "descricao": "Maçã cozida com canela.",
+      "palavrasChave": [
+        "canela",
+        "congelado",
+        "congelar",
+        "doce",
+        "fruta",
+        "integral",
+        "maca",
+        "maça",
+        "sobremesa"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/maca-com-canela.webp",
+      "destaque": true
+    },
+    {
+      "id": "int-empada",
+      "linha": "integral",
+      "categoria": "int-empadas",
+      "nome": "Empada Integral",
+      "descricao": "Na forminha de alumínio. Escolha a massa e o recheio.",
+      "palavrasChave": [
+        "aluminio",
+        "arroz",
+        "assada",
+        "brigadeiro",
+        "calabresa",
+        "camarao",
+        "carne de sol",
+        "celiaco",
+        "empada",
+        "empadinha",
+        "farinha de arroz",
+        "forminha",
+        "frango",
+        "gluten",
+        "integral",
+        "palmito",
+        "sem gluten"
+      ],
+      "preco": 12.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/torta-individual-forminha-de-aluminio.webp",
+      "opcoes": [
+        {
+          "id": "massa",
+          "nome": "Massa",
+          "tipo": "unica",
+          "obrigatoria": true,
+          "escolhas": [
+            {
+              "id": "integral",
+              "nome": "Massa Integral"
+            },
+            {
+              "id": "sem-gluten",
+              "nome": "0% Glúten"
+            },
+            {
+              "id": "sem-lactose",
+              "nome": "Sem Lactose"
+            }
+          ]
+        },
+        {
+          "id": "recheio",
+          "nome": "Recheio",
+          "tipo": "unica",
+          "obrigatoria": true,
+          "escolhas": [
+            {
+              "id": "frango",
+              "nome": "Frango"
+            },
+            {
+              "id": "camarao",
+              "nome": "Camarão"
+            },
+            {
+              "id": "palmito",
+              "nome": "Palmito"
+            },
+            {
+              "id": "carne-de-sol",
+              "nome": "Carne de Sol"
+            },
+            {
+              "id": "calabresa",
+              "nome": "Calabresa"
+            },
+            {
+              "id": "brigadeiro",
+              "nome": "Brigadeiro"
+            }
+          ],
+          "depende": "massa"
+        }
+      ],
+      "minimoLinha": 3,
+      "agruparPor": "massa"
+    },
+    {
+      "id": "fin-empada-de-frango",
+      "linha": "fina",
+      "categoria": "fin-empadas",
+      "nome": "Empada de Frango",
+      "descricao": "Recheio de frango temperado.",
+      "palavrasChave": [
+        "ave",
+        "cafe",
+        "cafes",
+        "empada",
+        "empadinha",
+        "fina",
+        "frango",
+        "galinha",
+        "massa podre",
+        "salgado"
+      ],
+      "preco": 10.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/empada-de-frango-aberta.webp",
+      "galeria": [
+        {
+          "imagem": "assets/img/produtos-nova/empada-de-frango-aberta.webp",
+          "legenda": "aberta, com o recheio à mostra"
+        },
+        {
+          "imagem": "assets/img/produtos-nova/empada-de-frango.webp",
+          "legenda": "fechada, na forminha"
+        }
+      ]
+    },
+    {
+      "id": "fin-kibe-com-recheio-de-carne",
+      "linha": "fina",
+      "categoria": "fin-kibes",
+      "nome": "Kibe com Recheio de Carne",
+      "descricao": "Kibe assado com recheio de carne moída temperada.",
+      "palavrasChave": [
+        "arabe",
+        "assado",
+        "bovina",
+        "cafe",
+        "cafes",
+        "carne",
+        "kibe",
+        "massa podre",
+        "moida",
+        "quibe",
+        "recheado",
+        "salgado"
+      ],
+      "preco": 10.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/kibe-de-carne-aberto.webp",
+      "galeria": [
+        {
+          "imagem": "assets/img/produtos-nova/kibe-de-carne-aberto.webp",
+          "legenda": "aberto, com o recheio à mostra"
+        },
+        {
+          "imagem": "assets/img/produtos-nova/kibe-de-carne.webp",
+          "legenda": "fechado, no prato"
+        }
+      ]
+    },
+    {
+      "id": "fin-kibe-com-recheio-de-queijo",
+      "linha": "fina",
+      "categoria": "fin-kibes",
+      "nome": "Kibe com Recheio de Queijo Minas",
+      "descricao": "Kibe assado com recheio de queijo minas.",
+      "palavrasChave": [
+        "arabe",
+        "assado",
+        "cafe",
+        "cafes",
+        "kibe",
+        "massa podre",
+        "minas",
+        "queijo",
+        "quibe",
+        "recheado",
+        "salgado",
+        "sem carne",
+        "vegetariano"
+      ],
+      "preco": 10.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/kibe-de-queijo-aberto.webp",
+      "galeria": [
+        {
+          "imagem": "assets/img/produtos-nova/kibe-de-queijo-aberto.webp",
+          "legenda": "aberto, com o recheio à mostra"
+        },
+        {
+          "imagem": "assets/img/produtos-nova/kibe-de-queijo.webp",
+          "legenda": "fechado, no prato"
+        }
+      ]
+    },
+    {
+      "id": "fin-esfirra-tipo-arabe",
+      "linha": "fina",
+      "categoria": "fin-esfirras",
+      "nome": "Esfirra Tipo Árabe",
+      "descricao": "Esfirra fechada, de carne, no estilo árabe.",
+      "palavrasChave": [
+        "arabe",
+        "assada",
+        "assado",
+        "bovina",
+        "carne",
+        "cafe",
+        "cafes",
+        "esfiha",
+        "esfirra",
+        "fechada",
+        "massa podre",
+        "meia-lua",
+        "salgado"
+      ],
+      "preco": 10.0,
+      "disponivel": true,
+      "imagem": "assets/img/produtos-nova/esfirra-tipo-arabe-aberta.webp",
+      "galeria": [
+        {
+          "imagem": "assets/img/produtos-nova/esfirra-tipo-arabe-aberta.webp",
+          "legenda": "aberta, com o recheio à mostra"
+        },
+        {
+          "imagem": "assets/img/produtos-nova/esfirra-tipo-arabe.webp",
+          "legenda": "fechada, no prato"
+        }
+      ]
+    }
+  ]
+}
