@@ -1,0 +1,2535 @@
+/* ===========================================================
+   ESPOLETA GASTRONOMIA — folha de estilo do catálogo
+   Manual de Identidade Visual v1.0 · 2026
+
+     tema claro  = Versão Amarela  (campanha, ponto de venda)
+     tema escuro = Versão Verde    (marca-mãe)
+
+   Regras aplicadas:
+     pág. 06  contorno preto obrigatório no lettering sobre amarelo
+     pág. 07  hierarquia Montserrat 300/400/500/600/700/800
+     pág. 08  paleta das duas versões
+     pág. 09  grid: x = cap-height de GASTRONOMIA; 15,25x × 19x
+     pág. 10  área de proteção de 2x em volta da assinatura
+     pág. 13  GASTRONOMIA vira Amarelo Espoleta sobre fundo escuro
+     pág. 15  nada de inclinar, distorcer ou usar trigo na amarela
+   =========================================================== */
+
+:root {
+  /* --- paleta oficial, pág. 08 --- */
+  --amarelo:        #EBCC00;  /* Amarelo Espoleta  principal */
+  --amarelo-luz:    #F9F800;  /* Amarelo Luz       apoio     */
+  --amarelo-medio:  #F0DD00;  /* Amarelo Médio     apoio     */
+  --ciano:          #19F3F0;  /* Ciano Espoleta    principal */
+  --ciano-sombra:   #12AFAE;  /* Ciano Sombra      apoio     */
+  --teal:           #0A7F7E;  /* Teal Texto        apoio     */
+  --preto:          #0B0B0B;  /* Preto             principal */
+  --verde:          #055520;  /* Verde Profundo    marca-mãe */
+  --gelo:           #F4F4F0;  /* Gelo              neutra    */
+  --branco:         #FFFFFF;  /* Branco            neutra    */
+
+  /* --- grid da assinatura, pág. 09 --- */
+  /* Módulo do grid: cap-height de GASTRONOMIA. Acompanha a MENOR das duas
+     dimensões da janela, para a assinatura preencher o herói sem estourar
+     nem na largura nem na altura. */
+  --x: clamp(0.9rem, min(4vw, 3.6svh), 2.1rem);
+  --assinatura-larg: calc(var(--x) * 15.25);
+  --protecao: calc(var(--x) * 2);
+
+  --largura: 34rem;
+  /* Largura efetiva da lista. Fonte única: `.lista` usa, e o fundo do bloco
+     de dúvidas usa para saber onde a lista termina e as faixas do campo
+     começam. Sem isso os dois saem de sincronia a cada breakpoint. */
+  --lista-larg: min(var(--largura), 100%);
+  --colunas: 1;
+  --pill: 999px;
+
+  /* Campo da página: o que aparece nas faixas laterais, entre o herói e o
+     rodapé. Por padrão é o próprio --campo da marca; a versão amarela o
+     amacia (ver abaixo). Existe como token separado porque DOIS lugares
+     precisam concordar sobre ele: o `body` e a primeira cor da rampa de
+     entrada do bloco de dúvidas. Quando os dois saíam de `--campo` e só um
+     mudava, nascia um degrau duro no topo das dúvidas — o mesmo defeito que
+     a rampa foi criada para resolver. */
+  --fundo-pagina: var(--campo);
+  /* Cor intermediária da RAMPA DE ENTRADA do bloco de dúvidas (os primeiros
+     0,85rem). Serve para o campo saturado durar só o necessário e o resto do
+     caminho acontecer já na cor amaciada — sem ela a faixa cheia virava um
+     halo. Só vale quando o corpo da página é mesmo o campo cheio. */
+  --duvidas-entrada-meio: var(--duvidas-meio);
+  /* Fundo da lista de produtos. Por padrão é o painel; a versão amarela o
+     leva para o tom do bloco de dúvidas. Token separado porque a TAMPA da
+     rampa de dúvidas precisa partir desta mesma cor: ela cobre exatamente a
+     largura da lista, e as duas desencontradas criam um degrau no ponto em
+     que o catálogo termina. */
+  --catalogo-fundo: var(--painel);
+}
+
+/* =========  VERSÃO AMARELA  ========= */
+:root, [data-tema='light'] {
+  --campo: var(--amarelo);
+  --campo-texto: var(--preto);
+  --painel: var(--gelo);
+  --cartao: var(--branco);
+
+  --texto: var(--preto);
+  --texto-suave: #46463f;
+  /* Teal Texto escurecido. O manual traz #0A7F7E, que dá 4,38:1 e reprova no
+     AA; #06605E resolvia sobre o gelo, mas sobre o campo amarelo com a trama
+     de produtos caía para 3,78:1. #044644 fecha em 5,47:1 no pior pixel do
+     amarelo texturizado e 9,69:1 sobre o gelo. */
+  --rotulo: #044644;
+  --realce: #06605e;
+
+
+  --borda: rgba(11, 11, 11, 0.2);
+  --divisao: var(--preto);
+
+  --acao: var(--preto);
+  --acao-texto: var(--amarelo-luz);
+  /* Ação SECUNDÁRIA: os botões de adicionar e o de dúvida. Um degrau abaixo
+     da ação cheia, para que o selo de "aberto" e a barra do pedido — que
+     usam --acao puro — fiquem como os dois destaques da tela. Antes os três
+     compartilhavam o mesmo token e nada se destacava de nada.
+     Na amarela o preto já é o fundo da ação, então o degrau vem de clarear
+     um pouco e tirar brilho do texto: #F9F800 (Amarelo Luz) vira Amarelo
+     Espoleta, que é a mesma família sem o brilho. */
+  --acao-2: #2B2B28;
+  --acao-2-texto: var(--amarelo);
+  --minimo-texto: var(--preto);
+  --contorno-texto: var(--preto);
+
+  /* pág. 15: trigo é uso incorreto na amarela. `visibility` em vez de
+     `display`: o ramo continua ocupando a caixa, então o logotipo tem a
+     mesma largura, altura e posição nas duas versões — só não é desenhado. */
+  --brilho: var(--amarelo-luz);      /* pág. 13: brilho atrás do avatar */
+  /* Rampa das dúvidas: ponto intermediário entre Gelo e Amarelo Espoleta.
+     Fica no eixo dos dois, só com o croma reduzido — não é cor nova. */
+  /* Topo do bloco de dúvidas. Na verde isto é o próprio --painel, porque lá
+     a cor da lista e a do campo já são ambas verdes e o bloco inteiro fica
+     na família da marca. Na amarela a lista é Gelo, então o bloco começaria
+     quase branco: --duvidas-topo traz ele para o amarelo e reproduz o mesmo
+     comportamento. O par topo→campo fica em 1,25:1, da mesma ordem do
+     1,44:1 que a verde tem entre --painel e --campo. */
+  --duvidas-topo: #F4E59B;
+  --duvidas-meio: #F0D95F;
+  /* Campo de pergunta: na amarela ele era o único branco puro da seção e
+     abria um buraco no meio da rampa. #E0C84A é o Amarelo Espoleta
+     escurecido com o croma reduzido — fica mais escuro que o painel Gelo
+     atrás dele e que o --duvidas-meio da metade de baixo, então o campo lê
+     como poço para escrever em qualquer ponto da rampa. */
+  --duvidas-campo: #E0C84A;
+  /* O campo da página passa a ser o MESMO tom do bloco de dúvidas. O amarelo
+     cheio ficava só onde é assinatura — herói, barra de busca e rodapé — e
+     as faixas laterais do catálogo desceram para o tom amaciado. Sai do
+     próprio --duvidas-topo, não de uma cópia do valor: se um dia o bloco
+     mudar de tom, o corpo acompanha e a rampa continua contínua. */
+  --fundo-pagina: var(--duvidas-topo);
+  /* Aqui o corpo JÁ É o topo do bloco, então não há nada para amaciar: a
+     parada intermediária passaria por um tom mais escuro e voltaria, e o que
+     antes era halo claro virava uma faixa escura atravessando a entrada.
+     Igualando-a ao corpo, a rampa de entrada some — que é o certo quando as
+     duas pontas são a mesma cor. */
+  --duvidas-entrada-meio: var(--fundo-pagina);
+  /* O catálogo também. Era o único branco grande que sobrava na versão
+     amarela, e com o corpo já amaciado ele virava uma ilha pálida entre dois
+     amarelos. Os cartões de produto continuam brancos: agora são eles que se
+     destacam do campo, que é o certo — o produto é o conteúdo. */
+  --catalogo-fundo: var(--duvidas-topo);
+  --retrato-fundo: var(--branco);
+  --retrato-traco: #06605e;
+  --controle: #06605e;
+  --sombra: 0 1px 2px rgba(11, 11, 11, 0.13);
+  --veu: rgba(11, 11, 11, 0.62);
+}
+
+/* =========  VERSÃO VERDE  ========= */
+[data-tema='dark'] {
+  --campo: var(--verde);
+  --campo-texto: var(--gelo);
+  --painel: #033A16;
+  --cartao: #05491C;
+
+  --texto: var(--gelo);
+  --texto-suave: #c2d2c4;
+  --rotulo: var(--ciano);
+  --realce: var(--amarelo);
+
+
+  --borda: rgba(244, 244, 240, 0.2);
+  --divisao: var(--amarelo);
+
+  --acao: var(--amarelo);
+  --acao-texto: var(--preto);
+  /* Amarelo Espoleta 10% mais escuro e 10% menos saturado. Texto preto
+     fecha 9,09:1; a barra intocada fica 1,4x mais clara que o botão — o
+     degrau existe sem o botão perder a cor da marca. */
+  --acao-2: #C9B00B;
+  --acao-2-texto: var(--preto);
+  --minimo-texto: var(--amarelo);
+  --contorno-texto: var(--amarelo);
+
+  /* Tom dos ramos para uso em TEXTO. O #C0761F do manual é cor de grafismo:
+     como texto sobre o verde ele reprova no AA. Este é o mesmo matiz (32°)
+     como texto sobre o painel verde ele dá 3,61:1 e reprova no AA. Este é o
+     mesmo matiz (32°) clareado, que fecha em 5,51:1 e continua lendo como
+     trigo. Mesma correção já feita no Teal Texto. */
+  --trigo-texto: #E19A47;
+  --brilho: #0A7F7E;
+  /* Mesma ideia na verde: entre o painel e o Verde Profundo do rodapé. */
+  --duvidas-topo: var(--painel);
+  --duvidas-meio: #044A1C;
+  /* Na verde o campo já era mais escuro que o fundo: segue o cartão. */
+  --duvidas-campo: var(--cartao);
+  /* Branco nas duas versões: as fotos foram recortadas do fundo branco do
+     catálogo e a massa é clara — sobre o verde ela perdia definição. */
+  --retrato-fundo: var(--branco);
+  --retrato-traco: #06605e;
+  --controle: var(--ciano);
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --veu: rgba(2, 20, 8, 0.72);
+}
+
+/* Faixas: 1 coluna até 599px, 2 de 600px, 3 de 900px, 4 de 1200px. */
+@media (min-width: 37.5rem) { :root { --largura: 46rem; --colunas: 2; } }
+@media (min-width: 56rem)   { :root { --largura: 64rem; --colunas: 3;
+                                      --lista-larg: min(var(--largura), calc(100% - 3rem)); } }
+/* MARGEM LATERAL DE 15% a partir do notebook.
+   Até aqui o conteúdo só parava no teto em rem: num monitor de 1440 o
+   catálogo ia de 1344px de largura, 3% de respiro de cada lado, e a linha
+   de leitura ficava larga demais — o olho perde o começo da linha seguinte.
+   `70vw` deixa exatamente 15% de cada lado, e o `min()` mantém o teto em
+   rem para quem está logo acima do limiar.
+
+   Só o CONTEÚDO recua. As fotografias do herói e do rodapé continuam de
+   borda a borda, porque são campo e não texto: encolhê-las junto faria a
+   página virar um cartão no meio da tela. */
+@media (min-width: 75rem)   { :root { --largura: min(84rem, 70vw); --colunas: 3; } }
+
+/* Telas maiores que notebook. Até aqui o site parava de crescer em 75rem: o
+   módulo `--x` batia no teto de 2,1rem e a página inteira ficava numa ilha no
+   meio de um monitor de 27". Agora a raiz cresce, e como tudo é em rem —
+   fontes, botões, assinatura, cartões — tudo acompanha junto, sem precisar
+   de regra por elemento.
+
+   Só a raiz muda; nenhuma proporção é tocada. O celular não vê nada disto. */
+@media (min-width: 100rem) {
+  html { font-size: 17.5px; }
+  :root { --x: clamp(1rem, min(3.4vw, 4svh), 2.6rem); --colunas: 4;
+          --largura: min(96rem, 70vw); }
+}
+@media (min-width: 120rem) {
+  html { font-size: 19px; }
+  :root { --x: clamp(1rem, min(3.2vw, 4.2svh), 3.1rem); --colunas: 5;
+          --largura: min(112rem, 70vw); }
+
+/* CADA FAIXA PERDEU UMA COLUNA quando o conteúdo recuou para 70vw.
+   A escada antiga foi medida com o catálogo ocupando a tela quase toda; no
+   mesmo 1280, 4 colunas dentro de 896px davam cartões de 197px — a foto do
+   produto com 97px de altura, mais apertada que no celular. O ponto do
+   recuo é acalmar a página, e quatro colunas estreitas numa faixa estreita
+   deixam a página mais agitada, não menos. Com 3 o cartão volta a ~290px,
+   que é a medida que a escada antiga entregava.
+
+   O 160rem é novo: 1920 e 2560 caíam os dois na mesma regra, e o que serve
+   para um deixa o outro com cartão de 350px. */
+@media (min-width: 160rem) {
+  :root { --colunas: 6; }
+}
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+
+/* Montserrat, fonte institucional (pág. 06-07) */
+body {
+  margin: 0;
+  background: var(--fundo-pagina);
+  color: var(--texto);
+  font-family: Montserrat, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;              /* 400 Regular: textos corridos */
+  line-height: 1.55;
+  /* A folga que a barra de pedido precisa NÃO fica aqui: no corpo ela vira
+     uma tira de campo liso depois do rodapé, e o fim do site aparece sem
+     textura. A reserva passou para dentro de .rodape__interno, que é
+     texturizado, e só existe quando há barra. */
+}
+
+body.travado { overflow: hidden; }
+
+/* Com painel aberto o botão de voltar ao topo fica atrás do véu e não
+   responde a nada — mas continua desenhado, e cai EXATAMENTE sob o "Fechar"
+   da foto ampliada: dois controles redondos no mesmo canto, um deles morto.
+   Painel aberto, ele sai da tela. O flutuante de versão já saía sozinho. */
+body.travado .subir,
+body.travado .flutuante { visibility: hidden; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.005em; }   /* 600 SemiBold: subtítulos e nomes */
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pular { position: absolute; left: -999px; }
+.pular:focus {
+  left: 0.5rem; top: 0.5rem;
+  z-index: 60;
+  padding: 0.5rem 0.9rem;
+  background: var(--acao);
+  color: var(--acao-texto);
+  border-radius: var(--pill);
+}
+
+:focus-visible { outline: 3px solid var(--divisao); outline-offset: 2px; }
+
+.banner {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--amarelo-luz);
+  background: var(--preto);
+}
+
+.banner--demo { color: var(--preto); background: var(--ciano); }
+
+/* ---------- assinatura da marca ---------- */
+
+/* O herói ocupa a tela menos 10%, e esses 10% mostram o começo da barra
+   de busca — a dobra deixa claro que a página continua. svh acompanha a
+   barra de endereço do celular, que o vh ignora. */
+.topo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 90vh;
+  min-height: 90svh;
+  overflow: hidden;
+  background: var(--campo);
+  color: var(--campo-texto);
+  border-bottom: 4px solid var(--divisao);
+}
+
+/* Em tela baixa e larga (notebook na horizontal), a assinatura inteira não
+   cabe em 90svh; aí o herói volta a crescer com o conteúdo. */
+@media (max-height: 34rem) and (min-width: 37.5rem) {
+  :root { --x: clamp(0.8rem, 2.6svh, 1.2rem); }
+  .topo { min-height: 0; }
+}
+
+/* ---------- trama da massa ----------
+   Grão da massa integral, recortado da parte clara do salgado — longe do
+   vinco da borda e da área tostada do recheio. Nos dois casos a iluminação
+   da foto foi planificada (subtraindo o desfoque de fundo), senão a mancha
+   de luz da foto viraria borrão sobre o campo.
+   São dois arquivos porque os usos são diferentes: no herói a textura
+   repete, então precisa de um ladrilho costurável; no rodapé ela aparece
+   inteira, então precisa de um recorte largo e com resolução de sobra. */
+.topo::before, .rodape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  pointer-events: none;
+
+  /* Por que mapa de relevo em cinza e não a foto da massa:
+     qualquer textura clara sobreposta a um campo escuro clareia a média —
+     o verde #055520 virava #145A25. A foto foi convertida em mapa de luz
+     centrado no cinza 128, e o blend `soft-light` usa o cinza 128 como
+     neutro: onde o mapa é 128 o campo não muda, e o grão só modula para
+     cima e para baixo em torno dele. Resultado: o tom da marca fica
+     exatamente o do manual e a textura aparece como relevo.
+     O background-color é o próprio campo, então a `opacity` abaixo vira um
+     puro regulador de intensidade do grão: ela mistura campo com campo e
+     não desloca a cor, em nenhum valor. */
+  background-color: var(--campo);
+  background-blend-mode: soft-light;
+  opacity: 0.36;
+}
+
+/* O soft-light modula menos sobre base escura que sobre base clara: no mesmo
+   valor, o grão aparecia mais forte no amarelo. Os dois números abaixo
+   igualam a leitura nas duas versões. Ambos ficam no limiar do perceptível —
+   a textura se lê de perto e some como ruído à distância, que é o ponto. */
+[data-tema='dark'] .topo::before,
+[data-tema='dark'] .rodape::before { opacity: 0.26; }
+
+/* Herói: ladrilho de 480px que fecha em si mesmo, repetido. Medida fixa, não
+   proporcional à tela — isto é um material, e o grão da massa tem tamanho
+   próprio: não cresce porque a janela cresceu. 20rem exibe o ladrilho a
+   320px, escala que casa com a do rodapé — lá a faixa aparece inteira, então
+   o grão sai mais aberto, e com um ladrilho menor aqui a diferença entre as
+   duas pontas da página saltava à vista. */
+.topo::before {
+  background-image: url(../img/massa.webp);
+  background-repeat: repeat;
+  background-size: 20rem;
+}
+
+/* Rodapé: a imagem inteira, uma vez só, cobrindo a faixa. O recorte é de
+   1200x520px da massa, então mesmo esticado para a largura do rodapé a
+   ampliação fica abaixo de 1,6x e o grão não vira borrão. */
+.rodape::before {
+  background-image: url(../img/massa-faixa.webp);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* A trama é o fundo do herói; o brilho da pág. 13 passou para ::after para
+   continuar por cima dela, como na logomarca. */
+.topo::before {
+  /* Máscara circular: transparente no miolo, 100% da opacidade nas bordas —
+     ou seja, 0% no centro e 30% nas laterais. `closest-side` garante que o
+     lado mais próximo chegue ao limite, então tanto a tela alta do celular
+     quanto a larga do desktop fecham em 30% nas beiradas. O centro
+     acompanha a assinatura, deixando o logotipo sobre campo limpo. */
+  --halo: radial-gradient(circle closest-side at 50% 42%,
+    rgba(0, 0, 0, 0) 10%, rgba(0, 0, 0, 0.35) 45%,
+    rgba(0, 0, 0, 0.75) 72%, rgb(0, 0, 0) 100%);
+  -webkit-mask-image: var(--halo);
+  mask-image: var(--halo);
+}
+
+/* Faixa de cenário: só existe na variante com fotografia de ambiente. */
+.topo__cena { display: none; }
+
+/* pág. 13: brilho atrás do avatar */
+.topo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(calc(var(--x) * 26), 94%);
+  aspect-ratio: 1;
+  translate: -50% -38%;
+  background: radial-gradient(circle, var(--brilho) 0%, transparent 68%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.topo__interno {
+  position: relative;
+  z-index: 1;
+  max-width: var(--largura);
+  margin: 0 auto;
+  width: 100%;
+  padding: calc(var(--protecao) * 0.7) 1.1rem calc(var(--protecao) * 0.6);
+}
+
+/* Conjunto da marca. A composição inteira é um SVG (ver marca.js), então
+   aqui só se decide o tamanho da caixa — nada de recompor as partes.
+
+   19,9x vem do grid da pág. 09: o lettering mede 15,25x e ocupa 1734 das
+   2262 unidades de largura do conjunto, logo a caixa toda é
+   15,25 × 2262 / 1734 = 19,89x. Como as duas versões compartilham a mesma
+   caixa, altura e posição são idênticas por construção — a amarela apenas
+   não desenha os ramos. */
+.assinatura {
+  /* O teto de 66vw é o que faz as duas versões lerem iguais no celular.
+     A caixa é a mesma nas duas, mas a verde a preenche com o trigo e a
+     amarela não — pág. 15 proíbe o trigo lá. Sem o teto, a caixa ocupava
+     79,6% da largura num aparelho de 390px: o trigo da verde encostava nas
+     bordas e o lettering da amarela ficava recuado, e as duas pareciam
+     desalinhadas. No desktop isso nunca apareceu porque lá a caixa ocupa
+     45,9% e sobra ar dos dois lados de qualquer jeito.
+
+     Com ar em volta, a diferença volta a ser o que de fato é — uma versão
+     tem ramos e a outra não — em vez de parecer erro de alinhamento.
+     Em telas largas `min()` ignora este teto: 66vw já é maior que 19,9x. */
+  width: min(100%, calc(var(--x) * 19.9), 66vw);
+  margin: 0 auto;
+}
+
+.conjunto,
+.logotipo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Só enquanto a intro roda. A persona entra desde a borda da TELA, o que
+   significa ser desenhada muito além da caixa da assinatura — e o SVG
+   externo recorta na viewBox por padrão. O recorte volta assim que ela
+   chega: em repouso nada da marca pode vazar do próprio quadro.
+   Quem contém o excesso é o `.topo`, que já tem overflow: hidden e ocupa a
+   largura toda — então ela some exatamente na borda da tela. */
+.conjunto--intro { overflow: visible; }
+
+/* O rodapé usa o logotipo isolado, que tem caixa própria (1734 × 624):
+   os mesmos 15,25x de lettering, sem logomarca e sem ramos. */
+.assinatura--rodape { width: min(100%, var(--assinatura-larg)); }
+
+.chamada {
+  max-width: 40ch;
+  margin: calc(var(--x) * 1) auto 0;
+  font-size: 1rem;          /* dois pontos acima dos 0,86rem anteriores */
+  font-weight: 500;                    /* 500 Medium: legendas */
+  text-align: center;
+  color: var(--campo-texto);
+}
+
+/* Chamada de duas linhas: a segunda centralizada sob a primeira, no mesmo
+   eixo da assinatura. Bloco em caixa alta e negrito, com entrelinha curta
+   para as duas lerem como uma unidade e não como frase quebrada. */
+.chamada--duas {
+  display: flex;
+  flex-direction: column;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+
+.topo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: calc(var(--x) * 0.9);
+}
+
+.status {
+  padding: 0.34rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;                    /* 700 Bold: chamadas curtas */
+  background: var(--acao);
+  color: var(--acao-texto);
+  border-radius: var(--pill);
+}
+.status--fechado { background: var(--preto); color: var(--gelo); }
+
+/* PÉ DO HERÓI, só no celular.
+
+   Em tela estreita o botão quebrava para a linha de baixo da pílula de
+   status e ficava boiando no meio de um campo vazio de quase um quarto da
+   altura do herói — lia como sobra do conjunto da marca. No pé ele lê como
+   o que é: a saída para a outra versão, no fim da primeira tela.
+
+   Só no celular porque em tela larga o botão NÃO quebra, fica ao lado do
+   status, e ali o herói não tem folga: em 1280x800 ele mede 785px e o
+   conjunto termina em 734. Descer o botão lá exigiria reservar uma faixa,
+   o que empurra o herói para além da tela e esconde a barra de busca.
+
+   Absoluto contra `.topo` (que é `position: relative`). Sai do fluxo, então
+   `.topo__acoes` perde a linha quebrada e o conjunto centrado desce ~20px —
+   a faixa de cenário acompanha sozinha, porque a altura dela é medida no pé
+   da persona e não escrita à mão. */
+/* Em tela larga o botão desce para baixo da pílula de status, em vez de
+   ficar ao lado dela. Fica um empilhamento só — marca, chamada, status,
+   versão — igual ao do celular, e o herói cresce cerca de 50px, que numa
+   página de catálogo é rolagem normal e não corte de conteúdo.
+
+   A margem de baixo é a mesma proteção das bordas: sem ela o botão encosta
+   no filete que separa o herói do catálogo (medido: 4px de folga). */
+.topo__versao {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--x) * 0.7);
+  margin-bottom: calc(var(--protecao) * 0.55);
+}
+
+@media (max-width: 37.5rem) {
+  .topo__versao {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--protecao) * 0.55);
+    margin: 0;
+    pointer-events: none;
+  }
+  .topo__versao > * { pointer-events: auto; }
+}
+
+.botao-tema {
+  padding: 0.34rem 0.9rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--campo-texto);
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+/* ---------- controles ---------- */
+
+.controles {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--campo);
+  color: var(--campo-texto);
+  border-bottom: 2px solid var(--divisao);
+}
+
+.controles__interno {
+  display: grid;
+  gap: 0.15rem;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0.7rem 1.1rem;
+  /* Áreas nomeadas, não ordem do DOM: a nota de preço precisa ficar entre
+     busca e régua no celular e numa faixa própria abaixo das duas no
+     desktop. Sem isso ela tomava a segunda coluna e empurrava a régua para
+     a linha de baixo, desfazendo o alinhamento busca–categorias. */
+  grid-template-areas: 'busca' 'nota' 'regua';
+}
+
+.busca { grid-area: busca; }
+.nota-preco { grid-area: nota; }
+.regua { grid-area: regua; }
+
+/* Da tela média para cima a busca fica à esquerda das categorias, na mesma
+   linha — a régua ganha a largura que sobra. */
+@media (min-width: 46rem) {
+  .controles__interno {
+    /* 22rem, não 18: com 18 sobravam 3px entre o fim do texto do campo e a
+       borda, medidos na fonte mais larga. Qualquer diferença de renderização
+       — e a Montserrat real é mais larga que a fonte de recuo — comia o "o"
+       de "recheio". Agora a folga é de ~70px no pior caso. */
+    grid-template-columns: minmax(11rem, 22rem) minmax(0, 1fr);
+    grid-template-areas: 'busca regua' 'nota nota';
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+  }
+}
+
+.busca { display: block; min-width: 0; }
+
+.busca input {
+  width: 100%;
+  padding: 0.6rem 0.95rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--texto);
+  background: var(--painel);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--pill);
+}
+
+.busca input::placeholder { color: var(--texto-suave); }
+
+/* Régua de categorias: trilho que rola, com setas quando transborda. */
+.regua { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+
+.regua__seta {
+  flex: 0 0 auto;
+  display: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  color: var(--campo-texto);
+  background: var(--painel);
+  border: 1.5px solid var(--borda);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* As setas são para quem navega com mouse: num aparelho de toque o dedo já
+   arrasta a régua, e três botões espremeriam os chips em 390px de tela. */
+@media (hover: hover) and (pointer: fine) {
+  .regua__seta:not([hidden]) { display: grid; }
+}
+
+.regua__seta svg { width: 1.1rem; height: 1.1rem; }
+.regua__seta:disabled { opacity: 0.45; cursor: default; }
+
+.chips {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.35rem 0.1rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.25rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .chips { scroll-behavior: auto; } }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+  padding: 0.36rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--painel);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--pill);
+  scroll-snap-align: start;
+}
+
+.chip .picto { width: 1rem; height: 1rem; color: var(--realce); }
+
+
+
+/* Voltar ao topo: vive na régua, ao lado das categorias, porque é lá que a
+   pessoa está quando chega ao fim da lista. */
+.subir {
+  flex: 0 0 auto;
+  display: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-left: 0.3rem;
+  padding: 0;
+  color: var(--acao-texto);
+  background: var(--acao);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.subir svg { width: 1.15rem; height: 1.15rem; }
+.subir--visivel { display: grid; }
+
+/* Em aparelho de toque o alvo cresce para os 44px recomendados. */
+@media (hover: none) and (pointer: coarse) {
+  .subir { width: 2.75rem; height: 2.75rem; }
+  .subir svg { width: 1.3rem; height: 1.3rem; }
+}
+
+/* ---------- cardápio ---------- */
+
+.lista {
+  width: var(--lista-larg);
+  margin: 0 auto;
+  padding: 0.5rem 1.1rem 2rem;
+  background: var(--catalogo-fundo);
+  color: var(--texto);
+}
+
+@media (min-width: 56rem) {
+  .lista {
+    margin: 1.75rem auto 0;
+    padding: 0.5rem 1.75rem 1.75rem;
+    border: 2px solid var(--divisao);
+    border-radius: 1rem;
+  }
+}
+
+.secao { padding-top: 1.9rem; scroll-margin-top: 8.5rem; }
+.secao__cabecalho { display: flex; align-items: center; gap: 0.55rem; }
+.secao__cabecalho .picto { width: 1.6rem; height: 1.6rem; flex: 0 0 auto; color: var(--realce); }
+.secao__titulo { margin: 0; font-size: 1.28rem; font-weight: 600; }
+
+.secao__acento {
+  flex: 0 0 auto;
+  width: 2.2rem;
+  height: 0.28rem;
+  border-radius: var(--pill);
+  background: var(--divisao);
+}
+
+.secao__chamada { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--texto-suave); }
+
+/* A nota da seção sai em caixa alta nas duas versões — o corpo já era o
+   mesmo 0,8rem, o que mudava era só o tratamento, e com um lado em caixa
+   alta e o outro não, a amarela parecia menor. Caixa alta perde as
+   ascendentes e descendentes que guiam a leitura, então ganha meio ponto de
+   peso e um respiro entre letras para não virar um bloco cinza.
+   A cor acompanha a versão: ramos de trigo na verde, Teal Texto na
+   amarela, que é o par dela — a amarela não tem trigo (pág. 15). */
+.secao__chamada {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: var(--rotulo);
+}
+
+[data-tema='dark'] .secao__chamada { color: var(--trigo-texto); }
+
+.itens {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: 0;
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+}
+
+/* Celular: retrato à esquerda e, à direita, nome, descrição e a linha de
+   preço + botão. Áreas nomeadas em vez de margem negativa — assim o botão
+   alinha com o preço mesmo quando o nome ocupa duas linhas. */
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'foto nome  nome'
+    'foto selo  selo'
+    'foto desc  desc'
+    'foto attr  attr'
+    'foto preco acao';
+  column-gap: 0.85rem;
+  align-items: start;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--borda);
+}
+
+.item__corpo { display: contents; }
+.item__foto { grid-area: foto; align-self: start; }
+.item__nome { grid-area: nome; }
+.selo--linha { grid-area: selo; justify-self: start; }
+.item__desc { grid-area: desc; }
+.atributos   { grid-area: attr; }
+.item__preco { grid-area: preco; align-self: center; }
+.item__acao  { grid-area: acao; align-self: center; justify-self: end; }
+
+.item--esgotado { opacity: 0.5; }
+
+/* As fotos têm fundo transparente e silhueta larga: com object-fit:cover
+   o enquadramento cortava o topo e a base da peça. contain mostra a peça
+   inteira, e o fundo do retrato acompanha o tema. */
+.item__foto {
+  flex: 0 0 auto;
+  width: 5rem;
+  height: 3.6rem;
+  padding: 0.2rem;
+  object-fit: contain;
+  background: var(--retrato-fundo);
+  border: 1px solid var(--borda);
+  border-radius: 0.4rem;
+}
+
+/* Sem foto cadastrada: pictograma da categoria, na cor do tema. */
+.item__foto--vazia {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--retrato-traco);
+}
+
+.item__picto { width: 46%; height: auto; max-height: 62%; opacity: 0.75; }
+.item__foto--grande .item__picto { width: 26%; max-height: 54%; }
+.item__foto--vazia img { width: 100%; height: 100%; object-fit: contain; }
+
+.item__nome { margin: 0; font-size: 1rem; font-weight: 600; }
+
+.selo {
+  display: inline-block;
+  vertical-align: 0.1em;
+  padding: 0.12rem 0.5rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--preto);
+  background: var(--ciano);
+  border-radius: var(--pill);
+}
+
+/* Em linha própria sob o nome. O <p> fica inline-block para a pílula
+   encolher até o texto em vez de esticar na largura do cartão. */
+.selo--linha {
+  display: inline-block;
+  vertical-align: baseline;
+  margin: 0.3rem 0 0;
+}
+
+.item__desc { margin: 0.25rem 0 0; font-size: 0.84rem; color: var(--texto-suave); max-width: 46ch; }
+.item__preco { margin: 0.45rem 0 0; font-size: 0.95rem; font-weight: 700; }
+
+/* "Atacado sob consulta" não é preço: peso e tamanho de texto comum, para
+   não ser lido como valor na varredura da lista. */
+.item__preco--consulta {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+/* Atributos do produto. Contorno, não preenchimento: são informação sobre a
+   mercadoria e não podem competir com o selo "mais pedido", que é o único
+   elemento cheio da linha. */
+.atributos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atributo {
+  padding: 0.12rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--rotulo);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* Condição de venda, junto da busca: quem vê o preço vê a quem ele se
+   aplica, sem precisar chegar ao formulário. */
+.nota-preco {
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--rotulo);
+}
+
+.item__acao { display: flex; align-items: center; gap: 0.35rem; }
+
+.esgotado { font-size: 0.78rem; color: var(--texto-suave); }
+
+@media (min-width: 37.5rem) {
+  .itens { gap: 1rem; margin-top: 1.2rem; }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    grid-template-areas: none;
+    overflow: hidden;
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 0.7rem;
+    box-shadow: var(--sombra);
+  }
+
+  .item__corpo { display: block; flex: 1; min-width: 0; padding: 0.9rem 0.95rem 0; }
+
+  /* O botão precisa ocupar a largura do cartão, não encolher para a largura
+     natural da foto. Sem isto o retrato parava antes da borda direita e
+     sobrava uma faixa do cartão sem preencher — lia como se a imagem
+     estivesse deslocada para a esquerda. Mais um seletor que deixou de casar
+     quando a foto virou botão na v18. */
+  .item > .foto-zoom { width: 100%; }
+  /* O carrossel ocupa a mesma faixa que o retrato único ocuparia, e a
+     moldura dele vira só o filete de baixo — no cartão largo a foto encosta
+     nas bordas e quem separa foto de texto é essa linha. */
+  .item > .galeria { width: 100%; }
+  .item > .galeria > .galeria__trilho {
+    border: 0;
+    border-bottom: 1px solid var(--borda);
+    border-radius: 0;
+  }
+  .item > .galeria .galeria__seta { width: 1.8rem; height: 1.8rem; }
+  .item > .galeria .galeria__ponto { width: 0.38rem; height: 0.38rem; }
+
+  .item__foto {
+    width: 100%;
+    height: 9rem;
+    padding: 0.6rem;
+    border: 0;
+    border-bottom: 1px solid var(--borda);
+    border-radius: 0;
+  }
+  .item__desc { max-width: none; }
+  .item__acao { margin: 0; padding: 0.85rem 0.95rem 0.95rem; justify-content: center; }
+  .item__acao .botao--add { flex: 1; }
+}
+
+.botao-qtd {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--contorno-texto);
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+.botao-qtd.botao--add {
+  min-width: auto;
+  padding: 0 1rem;
+  font-size: 0.82rem;
+  color: var(--acao-texto);
+  background: var(--acao);
+  border-color: var(--acao);
+}
+
+.botao-qtd:active { transform: scale(0.96); }
+.contador { min-width: 1.7rem; text-align: center; font-weight: 700; font-size: 0.95rem; }
+.aviso-vazio { padding: 2.5rem 0; color: var(--texto-suave); text-align: center; }
+
+/* Os dois pedidos mínimos lado a lado, no formulário. O escolhido fica em
+   destaque; o outro permanece legível porque é com ele que o cliente
+   compara antes de decidir entre CPF e CNPJ. */
+.minimos {
+  margin: -0.3rem 0 0.95rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+}
+
+.minimos__titulo {
+  margin: 0 0 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.minimos__linha {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.minimos__linha--ativa { color: var(--texto); font-weight: 600; }
+
+.minimos__rotulo {
+  flex: 0 0 2.6rem;
+  font-weight: 700;
+  color: var(--rotulo);
+}
+
+/* ---------- dúvidas ---------- */
+
+/* Fica entre o catálogo e o rodapé: quem rolou até o fim sem pedir nada
+   normalmente parou por causa de uma pergunta. */
+/* Esta seção é a TRANSIÇÃO entre o campo do catálogo e o campo do rodapé,
+   não uma caixa com borda. Antes havia três cortes duros em pouco mais de
+   200px: um filete de 1px sobre fundo da mesma cor da lista, uma faixa do
+   fundo do body aparecendo pelo `margin-top` do rodapé, e o filete de 4px
+   da divisão. Agora o fundo sai do --painel e chega no --campo, e sobra um
+   corte só, o da divisão — que é elemento de marca.
+
+   A rampa segura o --painel até 48%: título e texto de apoio ficam sobre cor
+   chapada, e o movimento acontece embaixo, onde só existe o botão, que tem
+   preenchimento próprio.
+
+   ── A entrada, e por que ela não é um simples breakpoint ────────────────
+   Acima da junta pode haver DUAS cores lado a lado: o --painel da lista no
+   meio e o --campo da marca nas faixas laterais. Quando existem faixas, um
+   bloco começando chapado em --painel as corta numa linha reta de ponta a
+   ponta. Quando NÃO existem, qualquer rampa no topo cria a marca que não
+   havia.
+
+   E a lista alterna entre os dois estados: `--largura` muda em 37,5rem,
+   56rem e 75rem, então ela ocupa a largura toda em algumas faixas de
+   viewport e fica recuada em outras (p. ex. cheia em 600–736px, recuada em
+   737–895px). Um breakpoint fixo erra metade dos casos — foi o que aconteceu
+   na primeira tentativa, que só acertava acima de 896px.
+
+   A solução não depende de breakpoint: são três camadas de fundo.
+   1. uma TAMPA com a largura exata da lista (`--lista-larg`, a mesma
+      variável que a lista consome), levando da cor da lista ao topo do bloco
+      ao longo dos 2,4rem de entrada;
+   2. a ENTRADA, de --campo ao topo do bloco, em largura total — só fica
+      visível onde a tampa não cobre, ou seja, nas faixas laterais;
+   3. a rampa principal até o rodapé.
+   Com a lista ocupando tudo, a tampa também ocupa tudo e a entrada some
+   sozinha. Com a lista recuada, as faixas ganham a rampa. Sem media query.
+
+   A entrada não é linear: o stop em 0,85rem faz o campo cheio durar só o
+   necessário para casar com as faixas, e o resto do caminho acontecer já na
+   cor amaciada. Linear, a faixa saturada virava um halo.
+
+   De 56rem para cima a tampa é desligada (`--duvidas-tampa: 0px`): ali a
+   lista é um cartão com borda e cantos arredondados, e o certo é o campo
+   passar por baixo dele e se dissolver — senão a borda inferior do cartão
+   vira um risco solto entre dois campos de cor idêntica. */
+.duvidas {
+  --duvidas-tampa: var(--lista-larg);
+  --duvidas-entrada: 2.4rem;
+  --duvidas-risco: 2px;
+  padding: 2.6rem 1.1rem 3.4rem;
+  background:
+    /* Divisão entre o catálogo e este bloco, com a largura exata da lista.
+       Abaixo de 56rem a lista não tem borda nenhuma, então sem este risco a
+       transição ficava invisível — foi efeito colateral de eliminar todas as
+       arestas. De 56rem para cima o risco é desligado (--duvidas-risco: 0),
+       porque ali quem divide é a borda inferior do cartão da lista, e dois
+       riscos colados viram um filete grosso. */
+    linear-gradient(var(--divisao), var(--divisao))
+      no-repeat 50% 0 / var(--duvidas-tampa) var(--duvidas-risco),
+    linear-gradient(180deg,
+      var(--catalogo-fundo) 0,
+      var(--duvidas-topo) var(--duvidas-entrada))
+      no-repeat 50% 0 / var(--duvidas-tampa) var(--duvidas-entrada),
+    linear-gradient(180deg,
+      var(--fundo-pagina) 0,
+      var(--duvidas-entrada-meio) 0.85rem,
+      var(--duvidas-topo) var(--duvidas-entrada))
+      no-repeat 0 0 / 100% var(--duvidas-entrada),
+    linear-gradient(180deg,
+      var(--duvidas-topo) 0%,
+      var(--duvidas-topo) 48%,
+      var(--duvidas-meio) 80%,
+      var(--campo) 100%);
+}
+
+@media (min-width: 56rem) {
+  .duvidas { --duvidas-tampa: 0px; --duvidas-risco: 0px; padding-top: 3.4rem; }
+}
+
+.duvidas__interno { max-width: 44rem; margin: 0 auto; }
+
+.duvidas__titulo {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.duvidas__texto {
+  margin: 0.3rem 0 0.9rem;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.duvidas__campo {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--texto);
+  background: var(--duvidas-campo);
+  border: 1.5px solid var(--borda);
+  border-radius: 0.7rem;
+  resize: vertical;
+}
+
+/* O placeholder precisa de cor própria aqui: --texto-suave foi calibrado
+   sobre o Gelo, e sobre o amarelo fechado do campo ele fica lavado. */
+.duvidas__campo::placeholder { color: var(--texto-suave); opacity: 1; }
+
+.duvidas__campo:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
+
+/* Reaproveita o .erro do formulário: branco sobre vinho, legível nas duas
+   versões. Um vermelho escuro sobre o painel verde sumiria. */
+.duvidas__erro { margin: 0.7rem 0 0; }
+
+/* Centralizado no bloco: é a única ação da região, e encostado à esquerda
+   ficava desalinhado do eixo do campo que ele envia. */
+.duvidas__enviar {
+  display: block;
+  margin: 0.9rem auto 0;
+}
+
+@media (min-width: 37.5rem) {
+  .duvidas__enviar { min-width: 16rem; }
+}
+
+/* ---------- rodapé ---------- */
+
+.rodape {
+  position: relative;
+  overflow: hidden;
+  background: var(--campo);
+  color: var(--campo-texto);
+  border-top: 4px solid var(--divisao);
+}
+
+/* No rodapé a trama é uniforme: não há logotipo disputando o miolo, então
+   ela cobre a faixa inteira, da divisa superior até o último pixel. */
+
+.rodape__interno {
+  position: relative;
+  z-index: 1;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: calc(var(--protecao) * 0.85) 1.1rem 2.3rem;
+}
+
+/* Com itens no pedido a barra fixa cobre o fim da página; o rodapé cresce
+   para que o último conteúdo não fique por baixo dela. Sem itens não há
+   reserva, e o site termina onde o rodapé termina. */
+body.com-barra .rodape__interno { padding-bottom: calc(2.3rem + 6rem); }
+
+/* Mesma assinatura do topo, em escala menor: o módulo x continua valendo,
+   então o descritivo mantém a proporção de 1/3,75 do lettering e
+   GASTRONOMIA centraliza sob o lettering, como na pág. 09.
+   A largura vem de --x, não de max-content: o lettering é um SVG de
+   largura fluida e o max-content o fazia estourar o bloco. */
+/* O rodapé traz o logotipo isolado — lettering e descritivo, sem a
+   logomarca e sem os ramos, nas duas versões. A pág. 05 do manual verde
+   permite o logotipo sozinho; a pág. 11 descreve a versão sem trigo.
+   Os 15,25x vêm do grid, calculados com o --x local: --assinatura-larg
+   foi declarada no :root e resolveria com o módulo de lá. */
+/* O logotipo do rodapé é 30% menor que o do herói em módulo x: lá a marca é
+   o assunto da tela, aqui é assinatura de fecho. Como a largura sai de --x
+   pelo grid do manual (15,25x), reduzir o módulo encolhe lettering e
+   descritivo na mesma proporção — a diagramação não muda, só a escala. */
+.assinatura--rodape {
+  --x: 0.56rem;
+  /* stretch, não flex-start: assim o <p> do descritivo ocupa a largura do
+     bloco e o text-align consegue centralizá-lo sob o lettering. */
+  align-items: stretch;
+  width: min(100%, calc(var(--x) * 15.25));
+  margin: 0 0 1.5rem;
+  text-align: center;
+}
+
+@media (min-width: 56rem) { .assinatura--rodape { --x: 0.665rem; } }
+
+.rodape__rotulo {
+  margin: 0 0 0.12rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--rotulo);
+}
+
+/* 14px: dois abaixo do corpo do site. O rodapé é informação de apoio, e
+   na escala do texto corrido ele competia com o catálogo. */
+.rodape__dado { margin: 0 0 0.9rem; font-size: 0.875rem; font-weight: 500; }
+.rodape__dado--horario { font-weight: 400; }
+
+/* Calendário de produção: segundo escalão dentro da mesma coluna. Menor e
+   mais leve que a janela de pedido, porque responde a outra pergunta — não
+   "quando a loja atende" e sim "quando ISTO sai".
+
+   A COR é a mesma de `.rodape__dado`, de propósito. O rodapé tem fotografia
+   por baixo e o contraste ali é medido no pixel, não na cor computada:
+   aliviar o tom para marcar hierarquia derrubaria a medição. A hierarquia
+   sai do corpo e do peso, que não custam contraste nenhum. */
+.rodape__dado--calendario { font-size: 0.8rem; font-weight: 400; }
+/* Irmão adjacente, e não `:first-of-type`: o primeiro <p> da coluna é o da
+   janela de pedido, então `:first-of-type` nunca casaria aqui. */
+.rodape__dado--horario + .rodape__dado--calendario { margin-top: 0.55rem; }
+
+/* Horários no formulário do pedido. */
+.horario-aviso {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--rotulo);
+}
+
+/* De qual versão da marca veio a linha do pedido. */
+.resumo__linha-marca {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+.resumo__falta { margin: 0.25rem 0 0; font-size: 0.75rem; font-weight: 600; color: var(--realce); }
+
+/* Recado e espelho do pedido dentro do painel de opções. Existem porque o
+   painel deixou de fechar ao adicionar. */
+/* Confirmação de item adicionado: pílula que atravessa a tela.
+
+   `position: fixed` e z-index 90 — acima do painel de foto ampliada (60),
+   que é o elemento mais alto do site. Sem isso a confirmação sumia atrás do
+   painel de opções justamente no caso em que ele não fecha ao adicionar.
+
+   `pointer-events: none` em tudo: a animação passa por cima da interface e
+   não pode roubar um toque que ia para um botão. */
+.voo {
+  position: fixed;
+  /* Centro vertical da janela. No topo ela competia com a barra fixa de
+     busca; no centro ela cruza o eixo do olhar. */
+  top: 50%;
+  left: 0;
+  margin-top: -1.6rem;
+  z-index: 90;
+  pointer-events: none;
+  /* 50% maior que na v23: lá era 1rem com 0,7/1,4 de respiro. */
+  padding: 1.05rem 2.1rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--acao-texto);
+  background: var(--acao);
+  border: 2px solid var(--acao);
+  border-radius: var(--pill);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+  will-change: transform;
+}
+
+/* Na variante com véu a pílula ganha mais presença: os dois planos de trás
+   desceram, e o que separa a confirmação do campo escuro é o halo claro em
+   volta dela. Sem ele a pílula ficava num fundo quase preto e o contorno
+   sumia, apesar de ser a única coisa em foco. */
+.voo--veu {
+  font-size: 1.62rem;
+  padding: 1.15rem 2.3rem;
+  border-color: var(--acao-texto);
+  box-shadow:
+    0 0 0 6px rgba(244, 244, 240, 0.16),
+    0 14px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* Véu da versão com primeiro plano: escurece o catálogo enquanto a pílula
+   passa. Fica abaixo dela (90) e abaixo do painel realçado, e acima de todo
+   o resto. */
+.voo-veu {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: rgba(2, 14, 7, 0.82);
+}
+[data-tema='light'] .voo-veu { background: rgba(11, 11, 11, 0.82); }
+
+/* Segundo véu: recua o painel para o plano do meio. Os dois véus desceram
+   mais um degrau — 82% no catálogo e 68% no painel — porque com 70/55 a
+   pílula ainda disputava leitura com o que estava atrás dela. Agora os dois
+   planos de trás estão claramente fora de foco e só a confirmação lê. */
+.voo-veu--painel { z-index: 80; background: rgba(2, 14, 7, 0.68); }
+[data-tema='light'] .voo-veu--painel { background: rgba(11, 11, 11, 0.64); }
+
+/* Baforadas de fumaça: os RISCOS DA LOGOMARCA, não um círculo em degradê.
+   A fumaça da confirmação é a mesma da persona — é ela que está levando o
+   pedido —, e um degradê genérico ao lado da marca era vocabulário alheio.
+
+   O desfoque é maior que o 1,5px do degradê porque o risco tem contorno e
+   relevo: nítido, ele lê como um objeto sólido passando. Com 3px ele fica
+   entre o desenho do manual e fumaça de verdade. */
+/* A fumaça da confirmação usa O FILTRO DO HERÓI, injetado uma vez pelo
+   confirmacao.js. O desfoque de CSS que havia aqui saiu junto: ele só
+   amaciava o contorno, enquanto o filtro desloca o desenho pelo ruído antes
+   de borrar — é daí que vem a borda rasgada em vez de silhueta macia.
+
+   Saiu também um degradê radial branco que ficava no fundo do elemento,
+   sobra do tempo em que a baforada era um círculo em degradê e não o risco
+   do manual. Como o risco é uma imagem com transparência, aquele degradê
+   aparecia POR TRÁS dele: era um disco branco viajando junto, e era o que
+   fazia a fumaça da versão amarela não se parecer com a do herói. */
+.voo__fumaca {
+  position: fixed;
+  z-index: 89;
+  pointer-events: none;
+  filter: url(#fumo-pedido);
+  will-change: transform, opacity;
+}
+
+/* As definições do filtro não ocupam espaço nem leem para ninguém. */
+.fumo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.ja-no-pedido {
+  margin: 0.7rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.6rem;
+}
+.ja__titulo { margin: 0 0 0.35rem; font-size: 0.78rem; font-weight: 700;
+              letter-spacing: 0.04em; text-transform: uppercase; color: var(--rotulo); }
+.ja__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.ja__item { display: flex; justify-content: space-between; gap: 0.8rem; font-size: 0.86rem; }
+.ja__item--falta { color: var(--realce); font-weight: 600; }
+
+/* Regra do mínimo, dita antes de a pessoa esbarrar nela. */
+/* A regra do mínimo precisa ser lida ANTES de a pessoa esbarrar nela, então
+   ela compete por atenção de propósito: corpo maior, texto no amarelo da
+   paleta e fundo um degrau mais claro que o painel. Fecha 8,13:1 na verde. */
+.minimo-nota {
+  margin: 0.8rem 0 0;
+  padding: 0.62rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--minimo-texto);
+  background: color-mix(in srgb, var(--realce) 22%, transparent);
+  border-left: 4px solid var(--realce);
+  border-radius: 0.4rem;
+}
+
+/* Conta do carrinho, viva enquanto a quantidade muda. */
+.item-conta {
+  grid-area: config;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.45rem;
+  margin: 0 0 0.15rem;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+.item-conta b { font-weight: 700; color: var(--texto); }
+.item-conta__seta { color: var(--realce); font-weight: 700; }
+.item-conta__parte--fica b { color: var(--realce); }
+
+/* Rodapé do painel: a configuração em linha própria, acima dos controles.
+   Em linha com eles, o nome empurrava o botão e ele quebrava em três linhas. */
+.item-config {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--realce);
+}
+
+/* Empada no resumo: um bloco por massa, recheios dentro. */
+.grupo-pedido { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+
+.grupo-pedido__massa { margin: 0; }
+
+.grupo-pedido__chave {
+  margin: 0 0 0.2rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--realce);
+}
+
+.grupo-pedido__recheios { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+
+.grupo-pedido__recheio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.92rem;
+}
+.grupo-pedido__recheio--curto { color: var(--realce); font-weight: 600; }
+
+/* Controles compactos: dentro do bloco eles se repetem por recheio, e no
+   tamanho cheio dominavam a linha em vez de servir a ela. */
+.grupo-pedido__botoes { display: flex; align-items: center; gap: 0.3rem; flex: 0 0 auto; }
+.grupo-pedido__botoes .botao-qtd { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+.grupo-pedido__botoes .botao-excluir { font-size: 0.74rem; }
+
+/* Aviso de loja fechada. Fica no lugar da ação, não no rodapé do painel:
+   quem chegou até aqui quer enviar, e precisa saber agora que não dá. */
+.fechada-aviso {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--texto);
+  background: var(--duvidas-meio);
+  border-radius: 0.7rem;
+}
+[data-tema='dark'] .fechada-aviso { color: var(--campo-texto); }
+
+/* Botão desabilitado precisa PARECER desabilitado. Antes a loja fechada só
+   trocava a cor de fundo e o botão continuava clicável — era aparência de
+   bloqueio, não bloqueio. */
+.botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+.botao:disabled:active { transform: none; }
+
+/* O telefone é um link de verdade: sublinhado discreto e alvo de 44px em
+   aparelho de toque, senão vira um número que parece clicável e não é. */
+.rodape__zap {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.2rem;
+}
+.rodape__zap:hover,
+.rodape__zap:focus-visible {
+  text-decoration-color: currentColor;
+}
+@media (pointer: coarse) {
+  .rodape__zap { display: inline-block; padding: 0.4rem 0.2rem; }
+}
+
+.rodape__nota { margin: 0.5rem 0 0; font-size: 0.68rem; opacity: 0.78; max-width: 70ch; }
+
+/* A observação de produto não é letra miúda legal: fica acima das notas,
+   com peso e opacidade cheios para se separar delas. */
+.rodape__obs {
+  margin: 1.1rem 0 0.2rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--rotulo);
+}
+
+/* O rodapé centraliza em qualquer largura.
+   Este bloco vem depois de .rodape__nota de propósito: lá o atalho `margin`
+   zera as margens laterais, e com a mesma especificidade quem vem depois
+   vence — declarado antes, o margin-inline: auto era anulado. */
+.rodape__interno { text-align: center; }
+.assinatura--rodape { margin-inline: auto; }
+.rodape__nota { margin-inline: auto; }
+.rodape__obs { margin-inline: auto; }
+
+/* Duas colunas de dados: horário à esquerda, contato à direita.
+
+   Antes eram nove linhas de texto empilhadas numa coluna só — rótulo, dado,
+   rótulo, dado — e o rodapé ficava mais alto que meia tela de celular. Lado
+   a lado, os dois blocos ocupam a altura do maior deles, que é metade do que
+   ocupavam somados.
+
+   O BLOCO inteiro centraliza (`width: fit-content` + `margin-inline: auto`),
+   porque o rodapé é um eixo central e as colunas penduradas nas bordas o
+   quebrariam. Dentro de cada coluna, porém, o alinhamento muda de regra:
+   o rótulo centraliza e os dados alinham à ESQUERDA. Centralizar as linhas
+   de dado deixava cada uma começando num ponto diferente — "Pedidos de
+   segunda a sexta, 10h às 18h" e "Entregas a partir das 14h" têm larguras
+   bem diferentes, e centralizadas as duas viravam um losango. Com a coluna
+   também em `fit-content`, o rótulo centraliza sobre a margem esquerda
+   comum dos dados, e o eixo do rodapé continua de pé. */
+/* A faixa carrega o filete, de borda a borda. As três quebras de linha
+   pedidas entre a marca e os dados estão na margem de cima. */
+.rodape__faixa {
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--borda);
+}
+
+/* Trilhas `auto`, não `1fr`: com trilhas iguais a coluna estreita
+   ("Contatos") centralizava no meio de uma trilha larga e as duas pareciam
+   penduradas longe uma da outra. Em `auto` cada trilha mede o seu conteúdo e
+   quem controla a distância é o gap. */
+.rodape__colunas {
+  display: grid;
+  grid-template-columns: auto;
+  justify-content: center;
+  gap: 1.6rem 3.2rem;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+@media (min-width: 30rem) {
+  .rodape__colunas { grid-template-columns: auto auto; }
+  /* Mesma faixa em que elas deixam de ser empilhadas — uma condição só, e
+     não duas que podem sair de sincronia. */
+  .rodape__col .rodape__dado { text-align: left; }
+}
+
+/* O alinhamento dentro da coluna MUDA COM A FAIXA, e é de propósito.
+
+   Empilhadas (celular e telas estreitas), as duas colunas são uma coluna só
+   no meio da tela: ali o eixo é o centro, e alinhar os dados à esquerda
+   deixaria o rodapé torto — rótulo no meio, texto encostado numa borda que
+   não existe.
+
+   Lado a lado, cada coluna passa a ter uma borda esquerda própria e real.
+   Aí sim o rótulo centraliza e os dados alinham à esquerda: centralizados, o
+   texto começaria num ponto diferente a cada linha — "Pedidos de segunda a
+   sexta, 10h às 18h" e "Entregas a partir das 14h" têm larguras bem
+   diferentes, e as duas centralizadas viram um losango. */
+.rodape__col {
+  margin: 0;
+  width: fit-content;
+  justify-self: center;
+  text-align: center;
+}
+.rodape__col .rodape__dado { margin-bottom: 0.35rem; }
+.rodape__col .rodape__dado:last-child { margin-bottom: 0; }
+
+/* O fecho volta a ser uma coluna só: são frases de leitura corrida, e em
+   duas colunas viram dois parágrafos estreitos sem relação entre si.
+   O filete é o mesmo que separa a marca dos dados — as três faixas ficam
+   divididas pelo mesmo traço, e não por um traço num lugar e espaço vazio
+   no outro. */
+.rodape__fim {
+  margin-top: 2.2rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--borda);
+}
+.rodape__fim .rodape__obs { margin-top: 0; }
+
+/* ---------- barra do pedido ---------- */
+
+.barra {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0.95rem 1.1rem calc(0.95rem + env(safe-area-inset-bottom));
+  font: inherit;
+  font-weight: 500;
+  color: var(--acao-texto);
+  background: var(--acao);
+  border: 0;
+  border-top: 2px solid var(--divisao);
+  cursor: pointer;
+}
+
+.barra__itens { font-size: 0.8rem; opacity: 0.8; }
+.barra__acao { font-weight: 700; }
+.barra__total { font-size: 1.1rem; font-weight: 800; }   /* 800 ExtraBold: valor */
+
+@media (min-width: 56rem) {
+  .barra {
+    max-width: 26rem;
+    bottom: 1.5rem;
+    padding: 1rem 1.6rem;
+    border: 2px solid var(--divisao);
+    border-radius: var(--pill);
+  }
+}
+
+/* Tema flutuante: acompanha a rolagem e fica acima do conteúdo. O fundo é
+   a superfície do cartão com filete na cor de divisão — presença suficiente
+   para quem enxerga mal localizar sem caçar, sem competir com os botões de
+   pedido, que são os únicos cheios de cor da página. */
+.flutuante {
+  position: fixed;
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  color: var(--realce);
+  background: var(--cartao);
+  border: 2px solid var(--divisao);
+  border-radius: 50%;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 0.26);
+  cursor: pointer;
+
+  /* Recolhido enquanto o herói está na tela. */
+  opacity: 0;
+  scale: 0.82;
+  pointer-events: none;
+  transition: opacity 180ms ease, scale 180ms ease;
+}
+
+.flutuante svg { width: 1.7rem; height: 1.7rem; }
+
+.flutuante--visivel { opacity: 1; scale: 1; pointer-events: auto; }
+.flutuante--visivel:hover { background: var(--painel); }
+
+/* No celular vai para o canto inferior ESQUERDO: os botões de pedido ficam
+   encostados na direita, e qualquer flutuante ali cobriria um deles. Fica
+   acima da altura da barra do pedido, que é fixa no rodapé. */
+@media (max-width: 55.99rem) {
+  .flutuante {
+    left: max(0.9rem, env(safe-area-inset-left));
+    bottom: calc(1.1rem + env(safe-area-inset-bottom));
+  }
+
+  /* Com itens no pedido a barra ocupa o rodapé; o botão sobe para não
+     ficar por baixo dela. */
+  body.com-barra .flutuante {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Da tela média para cima os cartões centralizam o botão, então a lateral
+   direita fica livre e o controle acompanha a leitura no meio da tela. */
+@media (min-width: 56rem) {
+  .flutuante {
+    right: 1.4rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .flutuante svg { width: 1.85rem; height: 1.85rem; }
+}
+
+@media (min-width: 75rem) { .flutuante { right: 2rem; } }
+
+/* ---------- painéis ---------- */
+
+.fundo { position: fixed; inset: 0; z-index: 40; background: var(--veu); }
+
+.painel {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  max-width: var(--largura);
+  max-height: 92vh;
+  margin: 0 auto;
+  padding: 0 1.1rem calc(1.5rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  color: var(--texto);
+  background: var(--painel);
+  border-top: 5px solid var(--divisao);
+}
+
+@media (min-width: 56rem) {
+  .painel {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    max-width: 34rem;
+    max-height: 86vh;
+    padding: 0 1.6rem 1.6rem;
+    border: 2px solid var(--divisao);
+    border-top-width: 6px;
+    border-radius: 0.9rem;
+  }
+}
+
+/* ---------- foto ampliada ---------- */
+
+/* A foto do cartão vira controle. Herda a caixa da <img> em vez de impor a
+   sua: o botão não pode mudar o tamanho nem o alinhamento do retrato, só
+   torná-lo clicável. */
+.item > .foto-zoom {
+  /* O botão É o retrato agora, então é ele que ocupa a área `foto` do grid.
+     Sem isto ele caía na primeira célula livre — a linha do nome — e esticava
+     essa linha até a altura da foto: 36,8px de vão entre o nome do produto e
+     a descrição, que era o "parágrafo em branco" que aparecia no cartão.
+     Regressão nascida quando a foto virou botão, na v18. */
+  grid-area: foto;
+  align-self: start;
+}
+
+/* Fora do cartão o botão é só um invólucro: nada de grid-area, que lá dentro
+   viraria trilha implícita e estouraria a caixa. */
+.foto-zoom {
+  display: block;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  border-radius: 0.5rem;
+}
+.foto-zoom > .item__foto { display: block; }
+.foto-zoom:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .foto-zoom:hover > .item__foto { filter: brightness(1.06); }
+}
+
+/* ---------- carrossel de fotos do produto ---------- */
+
+/* Dois retratos do mesmo salgado: aberto, com o recheio à mostra, e fechado.
+   A primeira é a aberta de propósito — a peça fechada é marrom e poderia ser
+   qualquer coisa; o que distingue um kibe de queijo de um de carne é o que
+   está dentro.
+
+   A rolagem é NATIVA, com `scroll-snap`. Arrasto, atrito e encaixe já vêm
+   prontos no navegador e saem melhores do que um transform comandado por
+   JS — que ainda teria de reimplementar o gesto em cada plataforma. */
+.galeria {
+  position: relative;
+  grid-area: foto;
+  align-self: start;
+  width: 5rem;
+}
+
+.galeria__trilho {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  /* A moldura passou do quadro para o TRILHO. Com a borda em cada quadro,
+     meio gesto mostrava duas bordas internas no meio do retrato, como se
+     fossem duas fotos coladas. */
+  border: 1px solid var(--borda);
+  border-radius: 0.4rem;
+}
+.galeria__trilho::-webkit-scrollbar { display: none; }
+
+.galeria__quadro { flex: 0 0 100%; scroll-snap-align: center; }
+.galeria__quadro > .item__foto { width: 100%; border: 0; border-radius: 0; }
+
+/* As fotos do carrossel são de CENA: já vêm em 2:1, com superfície e fundo
+   próprios. `contain` com respiro — o tratamento dos recortes soltos, que é
+   o padrão desta folha — deixaria duas tarjas do tema em volta e devolveria
+   o retrato colado no cartão, que é o defeito que a fotografia existe para
+   resolver. Vale nas saídas todas, e não só nas que carregam o CSS_CENA:
+   a linha Cafés tem a mesma foto nos três jogos de imagem. */
+.galeria .item__foto {
+  object-fit: cover;
+  padding: 0;
+  background: transparent;
+}
+.galeria .foto-zoom:focus-visible { outline-offset: -3px; }
+
+.galeria__pontos {
+  position: absolute;
+  inset: auto 0 0.2rem 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.22rem;
+  pointer-events: none;
+}
+/* Branco com anel escuro: o ponto fica sobre fotografia, e fotografia não
+   tem cor previsível. O anel garante o ponto legível tanto sobre o prato
+   claro quanto sobre a madeira escura. */
+.galeria__ponto {
+  width: 0.3rem;
+  height: 0.3rem;
+  background: rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  transition: background 0.18s ease;
+}
+.galeria__ponto--ativo { background: #fff; }
+
+/* Setas só para quem está no mouse. Em tela de toque a faixa se anuncia
+   sozinha pelo gesto; no mouse, uma faixa rolável é um controle invisível. */
+.galeria__seta {
+  position: absolute;
+  top: 50%;
+  display: none;
+  padding: 0;
+  color: #fff;
+  background: rgb(0 0 0 / 0.4);
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.galeria__seta svg { display: block; width: 100%; height: 100%; }
+.galeria__seta--esq { left: 0.25rem; }
+.galeria__seta--dir { right: 0.25rem; }
+.galeria__seta:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .galeria__seta {
+    display: block;
+    width: 1.35rem;
+    height: 1.35rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .galeria:hover .galeria__seta,
+  .galeria__seta:focus-visible { opacity: 1; }
+  .galeria__seta:hover { background: rgb(0 0 0 / 0.62); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria__trilho { scroll-behavior: auto; }
+}
+
+/* O painel do zoom NÃO herda a folha de baixo dos outros painéis: aqui o
+   conteúdo é uma imagem centralizada, não um formulário rolável.
+
+   Este bloco PRECISA vir depois de `.painel` e da media query dele. Mesma
+   especificidade: declarado antes, `.painel` vencia e devolvia z-index 50 e
+   fundo Gelo — o véu ficava por cima da foto e o título Gelo sumia sobre o
+   próprio fundo Gelo do painel. */
+/* Véu próprio, mais fechado que o dos outros painéis. Lá o véu só precisa
+   empurrar a página para trás; aqui ele é o fundo de uma foto, e a 62% o
+   título em Gelo disputava legibilidade com o texto da página atrás. */
+#fundo-zoom { z-index: 55; background: rgba(11, 11, 11, 0.88); }
+
+.painel--zoom {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.9rem;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.1rem;
+  overflow: visible;
+  background: none;
+  border-top: 0;
+  z-index: 60;
+}
+
+/* Palco do carrossel do zoom. Largura definida e própria: o trilho rola em
+   múltiplos da largura do quadro, e um quadro que se ajusta ao conteúdo
+   mediria coisa diferente a cada foto — a conta do `scrollLeft` sairia
+   errada e o encaixe pularia de lugar. */
+.zoom__palco { position: relative; width: 100%; }
+
+.zoom__trilho {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.zoom__trilho::-webkit-scrollbar { display: none; }
+
+.zoom__quadro {
+  display: grid;
+  flex: 0 0 100%;
+  place-items: center;
+  scroll-snap-align: center;
+}
+
+/* --zoom-larg sai do `naturalWidth` do arquivo (ver zoom.js) e é escrito em
+   CADA imagem, não no painel: num carrossel os quadros podem vir de arquivos
+   de larguras diferentes. Esticar além do arquivo só entregaria borrão. Sem
+   a variável — enquanto o arquivo ainda carrega — o recuo é 400px. */
+.zoom__img {
+  width: 100%;
+  max-width: min(100%, var(--zoom-larg, 400px));
+  max-height: 68vh;
+  object-fit: contain;
+  cursor: zoom-out;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.45));
+}
+
+/* Setas sobre o véu, não sobre a foto: ficam nas bordas do palco, que é
+   largura de tela, enquanto a foto para no teto de resolução dela. Em tela
+   estreita elas encostam na imagem, e aí o fundo escuro é o que as segura. */
+.zoom__seta {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  color: var(--gelo);
+  background: rgba(11, 11, 11, 0.55);
+  border: 1.5px solid rgba(244, 244, 240, 0.5);
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.zoom__seta svg { width: 1.35rem; height: 1.35rem; }
+.zoom__seta--esq { left: 0.2rem; }
+.zoom__seta--dir { right: 0.2rem; }
+.zoom__seta:hover { background: rgba(11, 11, 11, 0.8); }
+.zoom__seta:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
+/* Desabilitada na ponta: continua ocupando o lugar, só não responde. Sumir
+   deslocaria a foto a cada passo. */
+.zoom__seta:disabled { opacity: 0.28; cursor: default; }
+/* Com uma foto só não há carrossel nenhum — as setas saem da tela. */
+.zoom__palco--unica .zoom__seta { display: none; }
+
+.zoom__pontos {
+  display: flex;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+.zoom__ponto {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: rgba(244, 244, 240, 0.4);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(11, 11, 11, 0.5);
+  transition: background 0.18s ease;
+}
+.zoom__ponto--ativo { background: var(--gelo); }
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom__trilho { scroll-behavior: auto; }
+}
+
+/* A legenda da foto ampliada não tem mais estilo visível: o elemento leva
+   `.sr-only` no HTML e existe só como nome acessível do diálogo. O que
+   sobrava na tela era o site explicando ao cliente a foto que ele está
+   olhando — "Empada de Frango — aberta, com o recheio à mostra" embaixo de
+   uma empada aberta com o recheio à mostra. */
+
+/* Fica no canto da tela, não dentro de uma barra de painel: o fundo aqui é o
+   véu, e um botão colado na foto taparia parte dela. */
+.zoom__fechar {
+  position: fixed;
+  top: max(0.8rem, env(safe-area-inset-top));
+  right: 0.8rem;
+  color: var(--gelo);
+  background: rgba(11, 11, 11, 0.55);
+  border: 1.5px solid rgba(244, 244, 240, 0.5);
+}
+.zoom__fechar:hover { background: rgba(11, 11, 11, 0.75); }
+
+@media (min-width: 56rem) {
+  .painel--zoom { top: 0; transform: none; max-width: none; max-height: none; }
+  .zoom__img { max-height: 76vh; }
+}
+
+/* O painel que a pessoa estava olhando passa NA FRENTE do véu — é o contexto
+   da ação que acabou de acontecer.
+
+   Precisa vir depois de `.painel`: mesma especificidade de um nome de classe,
+   e declarado antes ele perdia o z-index para o 50 do painel comum. O efeito
+   era o oposto do pretendido — o painel ficava SOB o véu e escurecia junto
+   com o catálogo. É a terceira vez que esta armadilha de ordem aparece neste
+   arquivo; as duas anteriores foram o `margin-inline` do rodapé e o
+   `.painel--zoom`.
+
+   `filter` está fora de propósito: criaria contexto de empilhamento no painel
+   e prenderia qualquer `position: fixed` interno. O degrau de luz vem de uma
+   sobreposição clara, que não mexe no empilhamento dos filhos. */
+/* O painel sobe para entre os dois véus. Nada de `opacity` nele: translúcido,
+   o catálogo atravessava e dava para ler o nome de outro produto por cima do
+   que estava aberto. */
+.painel--realce { z-index: 75; }
+
+.painel__topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0 0.7rem;
+  background: var(--painel);
+}
+
+.painel__topo h2 { margin: 0; font-size: 1.25rem; }
+
+.botao-fechar {
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto);
+  background: none;
+  border: 1.5px solid var(--borda);
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+/* A linha precisa ser minmax(0,1fr), não auto: numa linha automática o
+   `max-height: 100%` da foto resolve contra a altura dela mesma e não
+   limita nada — a imagem estourava o painel por cima dos recheios. Com a
+   linha presa à altura da caixa, a porcentagem passa a ter referência. */
+.item__foto--grande {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  height: 9rem;
+  padding: 0.7rem;
+  margin: 0 0 0.8rem;
+  background: var(--retrato-fundo);
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+}
+
+/* Descendente, não filho direto: desde a v18 a imagem mora dentro do botão
+   de ampliar, e a regra antiga (`> img` por posição) deixou de casar — a foto
+   saía em tamanho natural e cobria o painel inteiro, por cima dos rótulos de
+   massa e recheio. O botão precisa das mesmas restrições, senão é ele que
+   estoura a caixa. */
+.item__foto--grande .foto-zoom {
+  position: relative;
+  grid-area: auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+/* Absoluta com `inset: 0`, e não `height: 100%`: porcentagem de altura não
+   resolve contra uma altura derivada de `aspect-ratio`, então a imagem saía
+   em tamanho natural — primeiro vazando por cima do painel, depois recortada
+   como se fosse `cover`. Com inset a caixa é definida, e `contain` mostra a
+   peça inteira, igual ao retrato do cartão. */
+.item__foto--grande img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* O carrossel também no painel. A caixa do painel já é a moldura — tem
+   fundo, borda e raio próprios —, então o trilho entra sem moldura nenhuma,
+   senão viram duas bordas concêntricas separadas pelo respiro. */
+.item__foto--grande .galeria {
+  grid-area: auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.item__foto--grande .galeria__trilho {
+  height: 100%;
+  border: 0;
+  border-radius: 0.3rem;
+}
+.item__foto--grande .galeria__quadro { position: relative; }
+.item__foto--grande .galeria__seta { width: 1.9rem; height: 1.9rem; }
+.item__foto--grande .galeria__ponto { width: 0.4rem; height: 0.4rem; }
+
+/* Mesma proporção do retrato no cartão (5rem x 3.6rem ≈ 4:3), só que maior:
+   é o enquadramento do catálogo, que é onde a pessoa já viu o produto. */
+.item__foto--grande {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  max-width: 16rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 37.5rem) { .item__foto--grande { max-width: 19rem; } }
+
+/* ---------- variações ---------- */
+
+.grupo { margin: 0 0 1rem; padding: 0.85rem 0 0; border: 0; border-top: 1px solid var(--borda); }
+/* Um <legend> fica ancorado sobre a borda do fieldset; o float o devolve
+   ao fluxo normal, senão o título corta o filete do grupo. */
+.grupo__titulo {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.1rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.grupo::after { content: ''; display: block; clear: both; }
+
+.grupo__regra {
+  margin: 0.1rem 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.escolhas { list-style: none; margin: 0; padding: 0; }
+.escolha { display: flex; align-items: center; gap: 0.6rem; padding: 0.15rem 0; }
+.escolha input { width: 1.15rem; height: 1.15rem; accent-color: var(--controle); flex: 0 0 auto; }
+
+.escolha label {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.escolha input:disabled + label { color: var(--texto-suave); cursor: not-allowed; }
+.escolha__preco { font-weight: 700; white-space: nowrap; }
+
+@media (min-width: 37.5rem) {
+  .escolhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.2rem; }
+}
+
+.item-rodape {
+  position: sticky;
+  bottom: 0;
+  /* Grid de duas linhas: a configuração escolhida em cima, ocupando a largura
+     toda, e contador + botão embaixo. Em linha única o rótulo
+     "Sem Lactose · Carne de Sol" espremia o contador e empurrava o botão para
+     fora da tela. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'conta    conta'
+    'config   config'
+    'contador botao';
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  padding: 0.85rem 0 0.3rem;
+  background: var(--painel);
+  border-top: 1px solid var(--borda);
+}
+
+.item-rodape .item-conta { grid-area: conta; }
+.item-rodape .item-config { grid-area: config; }
+.item-rodape .resumo__controles { grid-area: contador; }
+.item-rodape .botao {
+  grid-area: botao;
+  /* Texto e preço lado a lado; em tela estreita o preço cai para a linha de
+     baixo em vez de estourar a pílula. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.1rem 0.45rem;
+  line-height: 1.3;
+}
+
+/* ---------- resumo ---------- */
+
+.resumo { list-style: none; margin: 0; padding: 0; }
+
+.resumo__linha {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--borda);
+}
+
+.resumo__info { min-width: 0; }
+.resumo__nome { margin: 0; font-weight: 600; font-size: 0.94rem; }
+.resumo__opcoes { margin: 0.15rem 0 0; font-size: 0.77rem; font-weight: 500; color: var(--realce); }
+.resumo__preco { margin: 0.1rem 0 0; font-size: 0.77rem; color: var(--texto-suave); }
+.resumo__controles { display: flex; align-items: center; gap: 0.3rem; }
+
+.botao-excluir {
+  padding: 0.3rem 0.55rem;
+  font: inherit;
+  font-size: 0.73rem;
+  color: var(--texto-suave);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.totais { padding: 0.9rem 0; border-top: 2px solid var(--divisao); }
+.totais__linha { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.15rem 0; }
+.totais__linha--forte { font-size: 1.15rem; font-weight: 800; padding-top: 0.45rem; }
+
+.totais__aviso {
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto);
+  background: var(--cartao);
+  border-left: 4px solid var(--divisao);
+  border-radius: 0 0.35rem 0.35rem 0;
+}
+
+/* O aviso de orçamento é condição de venda, não erro: filete no tom de
+   apoio para não disputar com o aviso de pedido mínimo, que é bloqueio. */
+.totais__aviso--consulta {
+  font-weight: 400;
+  color: var(--texto-suave);
+  border-left-color: var(--rotulo);
+}
+
+/* Calendário da linha integral. Condição de prazo, não bloqueio: o pedido
+   segue, só não sai no mesmo dia. Filete no realce porque é informação que
+   a pessoa precisa ler antes de enviar — mais forte que o de orçamento,
+   mais fraco que o de pedido mínimo, que impede o envio. */
+.totais__aviso--calendario {
+  font-weight: 400;
+  border-left-color: var(--realce);
+}
+
+/* ---------- formulário ---------- */
+
+.form { padding-top: 0.5rem; }
+.campo { display: block; margin-bottom: 0.85rem; }
+
+/* `.campo > span` cobre o caso comum, em que o campo inteiro é um <label>.
+   O campo de localidade não pode ser: tem um <button> dentro, e botão
+   dentro de rótulo faz o clique no botão cair também no seletor. Ali o
+   <label> é um filho, e o rótulo precisa casar mesmo assim. */
+.campo > span,
+.campo > label > span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 0.62rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--texto);
+  background: var(--cartao);
+  border: 1.5px solid var(--borda);
+  border-radius: 0.35rem;
+}
+
+.campo textarea { resize: vertical; }
+
+.campo__ajuda {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+}
+
+/* Endereço da retirada, no lugar onde o cliente escreveria o dele. Filete
+   no realce porque é informação de ação — é para lá que ele vai. */
+.retirada-aviso {
+  margin: 0.2rem 0 0;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-left: 3px solid var(--realce);
+  background: var(--cartao);
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+
+/* Aviso de dados guardados. Discreto, mas com o botão de apagar no mesmo
+   parágrafo: quem lê que o site guardou o CPF dele precisa achar o apagar
+   sem procurar. */
+.cadastro-nota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+}
+.cadastro-nota__apagar {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--rotulo);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cadastro-nota__apagar:focus-visible {
+  outline: 3px solid var(--realce);
+  outline-offset: 2px;
+}
+
+@media (min-width: 37.5rem) {
+  .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .form > .campo:nth-child(n + 7),
+  .form > .erro,
+  .form > .acoes,
+  .form > .nota-fiscal { grid-column: 1 / -1; }
+}
+
+.erro {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #fff;
+  background: #8a1010;
+  border-radius: 0.35rem;
+}
+
+.acoes { display: grid; gap: 0.6rem; }
+@media (min-width: 37.5rem) { .acoes { grid-template-columns: 1fr 1fr; } }
+
+.botao { padding: 0.95rem 1rem; font: inherit; font-weight: 700; border-radius: var(--pill); cursor: pointer; }
+.botao--principal { color: var(--acao-texto); background: var(--acao); border: 2px solid var(--acao); }
+
+/* Adicionar (cartão e painel) e a pergunta no WhatsApp usam a ação
+   secundária. "Enviar pedido" continua na ação cheia: é o fim do fluxo, e
+   rebaixá-lo junto tiraria o destaque de quem mais precisa dele. */
+.botao-qtd.botao--add,
+#item-confirmar.botao--principal,
+.duvidas__enviar.botao--principal {
+  color: var(--acao-2-texto);
+  background: var(--acao-2);
+  border-color: var(--acao-2);
+}
+.botao--secundario { color: var(--contorno-texto); background: transparent; border: 1.5px solid currentColor; }
+.botao:active { transform: scale(0.99); }
+
+.nota-fiscal { margin: 0.9rem 0 0; font-size: 0.71rem; line-height: 1.45; color: var(--texto-suave); }
+/* Loja fechada apaga os botões que dependem de produção. O de dúvidas não:
+   perguntar funciona a qualquer hora, e apagá-lo fazia o bloco inteiro
+   parecer desativado fora do horário. */
+body.loja-fechada .botao--principal:not(.duvidas__enviar) {
+  background: var(--texto-suave);
+  border-color: var(--texto-suave);
+}
+
+/* ---------- guia de demonstração ---------- */
+
+.guia {
+  max-width: var(--largura);
+  margin: 1.25rem auto 0;
+  padding: 1rem 1.15rem 1.15rem;
+  background: var(--painel);
+  color: var(--texto);
+  border-left: 5px solid var(--divisao);
+}
+
+@media (min-width: 56rem) {
+  .guia {
+    width: min(var(--largura), calc(100% - 3rem));
+    margin-top: 1.75rem;
+    border: 2px solid var(--divisao);
+    border-left-width: 6px;
+    border-radius: 0.75rem;
+  }
+}
+
+.guia__titulo { margin: 0 0 0.6rem; font-size: 1rem; font-weight: 600; }
+.guia__lista { margin: 0; padding-left: 1.2rem; font-size: 0.87rem; }
+.guia__lista li { margin-bottom: 0.35rem; }
+
+.guia__fechar {
+  margin-top: 0.9rem;
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--contorno-texto);
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: var(--pill);
+  cursor: pointer;
+}
+
+.guia:not([hidden]) + .lista { margin-top: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .botao:active, .botao-qtd:active { transform: none; }
+  .flutuante { scale: 1; }
+}
+
+/* Botões de atalho do formulário: usar a localização do aparelho, puxar o
+   contato. São ações de apoio, não o caminho principal — texto sublinhado
+   no tom de rótulo, como o "apagar meus dados", e não botão cheio, que
+   competiria com "Enviar pedido". */
+.campo__acao {
+  align-self: start;
+  margin-top: 0.3rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--rotulo);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.campo__acao:disabled { opacity: 0.55; cursor: default; text-decoration: none; }
+.campo__acao:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
+.campo__atalho { margin: 0 0 0.2rem; }
+
+/* --- imagens encenadas (build --cena) --- */
+.item__foto { object-fit: cover; padding: 0; background: transparent; }
+/* O retrato do painel passa de 4:3 para 2:1 — a razão do canvas da cena.
+   Mantido em 4:3 com `cover`, cortaria 33% da largura e comeria a peça;
+   com `contain`, sobrariam tarjas do tema. Na razão certa, preenche. */
+.item__foto--grande {
+  aspect-ratio: 2 / 1;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* --- cenário fotográfico (build --nova) --- */
+:root, [data-tema='light'] { --campo-rgb: 235 204 0; }
+[data-tema='dark'] { --campo-rgb: 5 85 32; }
+
+/* Cada `url()` vira um data URI inteiro no arquivo único, então a foto do
+   herói é declarada UMA vez e consumida por quem precisar dela. */
+:root { --cena-foto: url(../img/cenario/mesa-hero.webp); }
+
+/* HERÓI: a configuração do arquivo de referência, restaurada na v43.
+ *
+ * Entre a v39 e a v42 esta faixa foi para 80% fixos, véu de 20% (foto a 80%),
+ * rampa 26/64, com dither e dois anteparos — um atrás da chamada, outro
+ * atrás da assinatura. Era outro herói: a fotografia mandava na página e a
+ * identidade virava moldura dela, e os anteparos existiam porque sem eles o
+ * texto não passava no contraste sobre a foto forte.
+ *
+ * Aqui a foto volta a ser FUNDO: véu de 72%, foto a 28%. Nessa força ela não
+ * disputa com a marca, o texto passa sem anteparo nenhum e a rampa atravessa
+ * uma faixa de tom curta demais para o banding aparecer — por isso o dither
+ * também sai. As três coisas andam juntas; mexer em uma sozinha traz o
+ * defeito que as outras duas resolviam.
+ *
+ * A altura é MEDIDA, não fixa: `--cena-fim` sai do cenario.js, que lê onde o
+ * pé da persona cai dentro do herói. Dá 55,5% no celular e 66,7% no desktop
+ * da mesma página — nenhum valor em CSS acerta os dois. O 60% aqui é só o
+ * recuo até a primeira medição, e é também o sinal de que a variante --nova
+ * está no arquivo: sem ele o cenario.js não liga. */
+.topo { --cena-fim: 60%; }
+
+/* Duas fotografias: a mesa montada atrás do herói e as bandejas atrás do
+   rodapé, bem veladas.
+
+   Rampa de duas paradas, 30% e 67%: o campo da marca cobre o primeiro terço
+   da faixa, a foto aparece no miolo e o campo volta no fim. Com a foto a 28%
+   não há degrau de tom grande o bastante para o olho pegar o canto da rampa,
+   que é o problema que a curva smoothstep e o dither resolviam quando a foto
+   estava a 80%.
+
+   A altura vem de `--cena-fim`, medido no pé da persona (ver cenario.js). O
+   esmaecimento do último terço cai então EM CIMA da linha dos pés, qualquer
+   que seja a tela, e é isso que faz a faixa ler como chão em vez de como
+   fotografia recortada.
+
+   É ELEMENTO, não camada de background no herói: `background-size: cover`
+   responde pela caixa inteira do elemento, então uma foto em cover não se
+   deixa limitar a uma faixa — ela vazava abaixo do véu e aparecia crua. */
+.topo__cena {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--cena-fim, 60%);
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg,
+      rgb(var(--campo-rgb)) 0%,
+      rgb(var(--campo-rgb) / 0) 30%,
+      rgb(var(--campo-rgb) / 0) 67%,
+      rgb(var(--campo-rgb)) 100%),
+    linear-gradient(rgb(var(--campo-rgb) / 0.72), rgb(var(--campo-rgb) / 0.72)),
+    var(--cena-foto);
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 100% 100%, 100% 100%, cover;
+}
+
+/* Sem anteparo atrás da chamada nem halo atrás da assinatura.
+   Os dois existiam para segurar o contraste contra a fotografia a 80%: a
+   chamada caía em 2,18:1 e o lettering ciano encostava na folhagem no
+   celular. Com a foto a 28% o fundo sob o texto é quase o campo da marca, a
+   bateria de pixel passa limpa e um anteparo ali seria mancha sem causa. */
+
+/* VÉU DO RODAPÉ: 85%, e não os 74% de antes.
+ *
+ * Os 74% vinham de uma medição que mentia. Enquanto o herói tinha os dois
+ * anteparos de z-index negativo, a página inteira era rasterizada por outro
+ * caminho e a fotografia do rodapé saía MAIS CLARA — a bateria de contraste
+ * media esse rodapé claro e dava passe livre. Sem os anteparos (ver o herói
+ * acima), a foto aparece como de fato é e os rótulos caem para 4,0–4,4:1,
+ * abaixo dos 4,5 do AA.
+ *
+ * Não foi o herói que quebrou o rodapé: ele só parou de esconder que o
+ * rodapé já estava fora da norma. 82% devolve 4,8:1 na clara e 4,6:1 na
+ * 82% ainda deixava "CONTATOS" em 4,49:1 na versão verde do celular — um
+ * centésimo abaixo da régua, que é reprovado igual. 85% fecha em 4,6:1 nos
+ * quatro casos medidos, com a foto ainda legível atrás. */
+.rodape {
+  --rodape-foto: url(../img/cenario/bandejas-rodape.webp);
+  background-image:
+    url(../img/cenario/dither.png),
+    linear-gradient(rgb(var(--campo-rgb) / 0.85), rgb(var(--campo-rgb) / 0.85)),
+    var(--rodape-foto);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, 50% 50%, 50% 50%;
+  background-size: auto, cover, cover;
+  background-blend-mode: overlay, normal, normal;
+  background-color: var(--campo);
+}
+
+/* Corte de RETRATO em tela estreita.
+   No celular o rodapé mede 390x490 e a foto é 1,79:1: com `cover` o
+   navegador escala pela altura e amplia 2,2 vezes — aparece um pedaço de
+   prato sem contexto, mole de tanto esticar. Não é problema de CSS e nenhum
+   `background-position` conserta: a composição horizontal não cabe num
+   quadro vertical. O corte é feito na imagem, em pé. */
+@media (max-width: 37.5rem) {
+  .rodape { --rodape-foto: url(../img/cenario/bandejas-rodape-retrato.webp); }
+}
