@@ -2567,6 +2567,79 @@ function fechar() {
 return { inicializar, aberto, abrir, fechar };
 })();
 
+const M_analytics = (function () {
+
+/**
+ * Google Analytics 4.
+ *
+ * Carrega o gtag.js sob demanda e expõe `evento()`. Tudo aqui é inerte
+ * enquanto `MEDICAO` estiver vazio, então o site funciona igual sem conta
+ * de Analytics nenhuma.
+ *
+ * Por que o script é injetado por JS, e não escrito no <head>
+ * -----------------------------------------------------------
+ * O mesmo código vira três coisas: a prévia de arquivo único que vai por
+ * WhatsApp, o teste local, e o site publicado. Só o último deve mandar
+ * dados. Com a tag fixa no HTML, as visitas de quem está revisando o
+ * material entrariam no relatório da loja como se fossem clientes — e,
+ * pior, cada prévia aberta por terceiros também. `permitido()` resolve
+ * isso olhando de onde a página está sendo servida.
+ */
+
+// Measurement ID do GA4, no formato G-XXXXXXXXXX. Vazio = desligado.
+// Sai do Analytics em: Admin > Streams de dados > (o stream do site).
+const MEDICAO = '';
+
+// Domínios onde a medição vale. Qualquer outro lugar — file://, localhost,
+// uma prévia aberta na máquina de alguém — fica de fora.
+const DOMINIOS = [
+  'victorrabelo98.github.io',
+  'espoleta.grastronomia.site'
+];
+
+let ligado = false;
+
+function permitido() {
+  if (!MEDICAO) return false;
+  if (!/^https?:$/.test(location.protocol)) return false;
+  const h = location.hostname;
+  return DOMINIOS.some((d) => h === d || h.endsWith('.' + d));
+}
+
+function iniciar() {
+  if (ligado || !permitido()) return;
+  ligado = true;
+
+  window.dataLayer = window.dataLayer || [];
+  // Precisa ser `function` com `arguments`: o gtag repassa a lista crua, e
+  // uma arrow function com rest quebra a serialização que o script espera.
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEDICAO;
+  document.head.appendChild(tag);
+
+  window.gtag('js', new Date());
+  window.gtag('config', MEDICAO);
+}
+
+/**
+ * Manda um evento. Nunca lança: bloqueador de anúncio, rede caída ou conta
+ * não configurada não podem derrubar o fluxo do pedido.
+ */
+function evento(nome, dados = {}) {
+  if (!ligado || typeof window.gtag !== 'function') return;
+  try {
+    window.gtag('event', nome, dados);
+  } catch (erro) {
+    console.debug('analytics:', erro);
+  }
+}
+
+return { iniciar, evento };
+})();
+
 const M_confirmacao = (function () {
 const { RISCOS, RISCO_PX, esfumacado } = M_marca;
 /**
@@ -3425,6 +3498,8 @@ const { pictoDaCategoria, precoDe, tipoAtivoId, retrato, fotosDe } = M_catalogo;
 const carrinho = M_carrinho;
 const zoom = M_zoom;
 const confirmacao = M_confirmacao;
+const analytics = M_analytics;
+
 
 
 
@@ -3709,7 +3784,17 @@ function confirmar() {
     return;
   }
   const escolhas = lerEscolhas();
-  carrinho.adicionar(item, escolhas, qtd, precoDe(item, tipoAtivoId()));
+  const preco = precoDe(item, tipoAtivoId());
+  carrinho.adicionar(item, escolhas, qtd, preco);
+
+  // Nome padrão do GA4, não um inventado: `add_to_cart` alimenta os
+  // relatórios prontos de produto, e aí a loja vê o ranking do cardápio
+  // sem ninguém precisar montar relatório nenhum.
+  analytics.evento('add_to_cart', {
+    currency: 'BRL',
+    value: preco * qtd,
+    items: [{ item_id: item.id, item_name: item.nome, price: preco, quantity: qtd }]
+  });
 
   // Volta ao PRIMEIRO passo da cascata, não à escolha anterior: a próxima
   // empada pode ser de outra massa, e deixar a massa marcada faria a pessoa
@@ -4142,11 +4227,13 @@ const { gerarComprovante } = M_comprovante;
 const whatsapp = M_whatsapp;
 const tema = M_tema;
 const interfaceUI = M_interface;
+const analytics = M_analytics;
 const { icone } = M_pictogramas;
 const { conjunto, logotipo } = M_marca;
 const intro = M_intro;
 const cenario = M_cenario;
 const cadastro = M_cadastro;
+
 
 
 
@@ -4255,10 +4342,12 @@ const elOpcoes = {
 let termoBusca = '';
 let sincronizarRegua = null;
 let aberta = false;
+let avisarBusca = null;
 
 boot();
 
 async function boot() {
+  analytics.iniciar();
   el.ano.textContent = new Date().getFullYear();
   montarZapRodape();
   montarInstagramRodape();
@@ -4282,6 +4371,11 @@ async function boot() {
   aplicarStatus();
   aplicarChamada();
   document.addEventListener('espoleta:tema', aplicarVersao);
+  document.addEventListener('espoleta:tema', () => {
+    analytics.evento('trocar_linha', {
+      linha: document.documentElement.dataset.tema === 'dark' ? 'integrais' : 'cafes'
+    });
+  });
   montarSelects();
   opcoes.inicializar(elOpcoes);
   zoom.inicializar({
@@ -4330,6 +4424,20 @@ async function boot() {
   el.busca.addEventListener('input', (e) => {
     termoBusca = e.target.value;
     desenharLista();
+    // Só depois que a pessoa para de digitar, e nunca por tecla: a busca é
+    // instantânea, então um evento por caractere mandaria "e", "em", "emp"
+    // e afogaria o relatório. O que interessa é o termo inteiro — sobretudo
+    // quando ele não encontra nada, que é a loja descobrindo o que falta
+    // no cardápio.
+    clearTimeout(avisarBusca);
+    avisarBusca = setTimeout(() => {
+      const termo = termoBusca.trim();
+      if (termo.length < 3) return;
+      analytics.evento('search', {
+        search_term: termo.toLowerCase(),
+        sem_resultado: !!el.lista.querySelector('.aviso-vazio')
+      });
+    }, 1200);
   });
 
   el.lista.addEventListener('click', (e) => {
@@ -4948,6 +5056,7 @@ function montarDuvidas() {
       el.duvidaErro.hidden = false;
       return;
     }
+    analytics.evento('enviar_duvida');
     whatsapp.abrirDuvida(texto);
   });
 }
@@ -5247,16 +5356,32 @@ function finalizar(destino) {
   // nenhum, e era justamente o pedido completo que não ficava guardado.
   guardarCadastro();
 
+  const { total, itens } = carrinho.totais();
+
   if (destino === 'pdf') {
     try {
       const { doc, nomeArquivo } = gerarComprovante(pedido);
       doc.save(nomeArquivo);
+      analytics.evento('baixar_comprovante', { value: total, currency: 'BRL', quantidade: itens });
     } catch (erro) {
       console.error(erro);
       mostrarErro('O comprovante não foi gerado. Tente de novo ou envie direto no WhatsApp.');
     }
     return;
   }
+
+  // `generate_lead` em vez de `purchase`: o pedido sai daqui para o
+  // WhatsApp, e quem confirma a venda é a loja, na conversa. Marcar como
+  // compra encheria o relatório de Monetização com receita que pode não
+  // ter acontecido — o número que a Marilze olharia estaria sempre alto.
+  analytics.evento('generate_lead', {
+    value: total,
+    currency: 'BRL',
+    quantidade: itens,
+    tipo_cliente: el.tipoCliente.value,
+    modo_entrega: el.entrega.value,
+    localidade: el.localidade ? el.localidade.value : ''
+  });
 
   whatsapp.abrir(pedido);
 }
