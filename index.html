@@ -3,10 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espoleta Gastronomia — salgados e empadas</title>
-<meta name="description" content="Salgados e empadas integrais e salgados finos da linha Cafés. Monte seu pedido por unidade e envie no WhatsApp. Mínimo de 10 unidades (CPF) ou 40 (CNPJ). Integrais entregues às quintas e sextas. Tele-entrega em Brasília/DF.">
-<meta name="robots" content="noindex">
+<title>Espoleta Gastronomia — Salgados e Empadas em Brasília</title>
+<meta name="description" content="Salgados e empadas em Brasília: integrais de massa podre, linha Cafés e congelados. Peça pelo WhatsApp. Entrega na Asa Norte e no DF, retirada na CLN 109.">
+<link rel="canonical" href="https://victorrabelo98.github.io/espoletagastronomia/">
 <meta name="theme-color" content="#EBCC00">
+
+<!-- Prévia do link. É o que aparece quando alguém cola o endereço no
+     WhatsApp — e, neste site, compartilhar no WhatsApp é a principal via de
+     divulgação. Sem estas tags o link chega como uma linha de texto cinza. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Espoleta Gastronomia">
+<meta property="og:url" content="https://victorrabelo98.github.io/espoletagastronomia/">
+<meta property="og:title" content="Espoleta Gastronomia — Salgados e Empadas em Brasília">
+<meta property="og:description" content="Integrais de massa podre, linha Cafés e congelados. Monte o pedido e envie no WhatsApp. Entrega na Asa Norte e no DF.">
+<meta property="og:image" content="https://victorrabelo98.github.io/espoletagastronomia/assets/img/previa-link.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mesa com bandejas de salgados da Espoleta Gastronomia">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/favicon-512.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -34,6 +49,11 @@
          Trigo, lettering, descritivo e logomarca vivem no mesmo sistema de
          coordenadas, então a composição não depende de CSS nem de fonte
          carregada — ver o cabeçalho de marca.js. -->
+    <!-- O título visível desta página é o lettering, que é geometria dentro
+         de um SVG: não existe como texto para o Google nem para um leitor de
+         tela. Daí o h1 oculto — não é truque de busca, é a legenda do
+         desenho que está logo abaixo. -->
+    <h1 class="sr-only">Espoleta Gastronomia — salgados e empadas integrais e finos em Brasília</h1>
     <div class="assinatura" id="assinatura"></div>
 
     <p class="chamada" id="chamada">Salgados finos</p>
@@ -383,5 +403,62 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="assets/js/espoleta.js" defer></script>
+
+<!-- Dados estruturados (schema.org). Isto é o que alimenta a busca LOCAL:
+     o bloco à direita do Google com endereço, telefone e horário, e o
+     "perto de mim" no Maps. Texto na página o Google interpreta por
+     conta própria e erra; aqui ele lê o endereço como endereço.
+     Mantenha em sincronia com config.js — estas informações estão
+     declaradas em dois lugares, e esse é o preço de não ter servidor. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  "@id": "https://victorrabelo98.github.io/espoletagastronomia/#negocio",
+  "name": "Espoleta Gastronomia",
+  "description": "Salgados e empadas em Brasília. Linha integral de massa podre, linha Cafés e opções congeladas, com entrega na Asa Norte e no Distrito Federal.",
+  "url": "https://victorrabelo98.github.io/espoletagastronomia/",
+  "telephone": "+5561998352232",
+  "priceRange": "R$",
+  "currenciesAccepted": "BRL",
+  "paymentAccepted": "Pix, dinheiro, cartão",
+  "servesCuisine": ["Salgados", "Empadas", "Comida brasileira"],
+  "keywords": "salgados, salgados Brasília, salgados Asa Norte, salgados integrais, salgados de massa podre, salgados congelados, salgados prontos, empadas, entrega",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "CLN 109 Bloco C",
+    "addressLocality": "Brasília",
+    "addressRegion": "DF",
+    "addressCountry": "BR"
+  },
+  "areaServed": [
+    { "@type": "City", "name": "Brasília" },
+    { "@type": "AdministrativeArea", "name": "Distrito Federal" }
+  ],
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "opens": "10:00",
+    "closes": "18:00"
+  }],
+  "sameAs": ["https://www.instagram.com/espoleta.gastronomia/"],
+  "hasMenu": {
+    "@type": "Menu",
+    "hasMenuSection": [
+      {
+        "@type": "MenuSection",
+        "name": "Linha Integrais",
+        "description": "Empadas e salgados de massa integral. Produção de segunda a quarta, entrega às quintas e sextas."
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Linha Cafés",
+        "description": "Salgados finos de massa podre: kibes, esfirras e empadas. Produção e entrega de segunda a sexta."
+      }
+    ]
+  }
+}
+</script>
+
 </body>
 </html>
