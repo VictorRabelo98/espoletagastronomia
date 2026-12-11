@@ -447,7 +447,7 @@ const LOJA = {
   nome: 'Espoleta',
   descritivo: 'GASTRONOMIA',
   proprietaria: 'Marilze Rabelo',
-  instagram: '@espoleta.gastronomia',
+  instagram: '@espoletagastronomia',
   // A chamada muda com a versão da marca em uso — e a versão escolhe a
   // linha de produto exibida: verde = integral, amarela = fina.
   chamadaVerde: 'Salgados e empadas',
