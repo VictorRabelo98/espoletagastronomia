@@ -2413,6 +2413,35 @@ body.loja-fechada .botao--principal:not(.duvidas__enviar) {
 .campo__acao:focus-visible { outline: 3px solid var(--realce); outline-offset: 2px; }
 .campo__atalho { margin: 0 0 0.2rem; }
 
+/* Agenda: data e janela lado a lado. São uma pergunta só — "para quando?" —
+   e separá-las em dois campos de largura inteira faria o formulário parecer
+   mais longo do que é, logo antes do botão de enviar, que é o pior lugar
+   possível para o cliente desistir. */
+.campo--duplo {
+  display: grid;
+  gap: 0.5rem 0.75rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.campo--duplo > .campo {
+  margin: 0;
+  min-width: 0;
+}
+
+.campo--duplo > .campo__ajuda {
+  grid-column: 1 / -1;
+}
+
+/* O seletor de data nativo tem altura própria em cada navegador; sem isto
+   ele fica um pouco mais baixo que o <select> ao lado e o par desalinha. */
+.campo--duplo input[type="date"] {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 26rem) {
+  .campo--duplo { grid-template-columns: 1fr; }
+}
+
 /* --- imagens encenadas (build --cena) --- */
 .item__foto { object-fit: cover; padding: 0; background: transparent; }
 /* O retrato do painel passa de 4:3 para 2:1 — a razão do canvas da cena.

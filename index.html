@@ -362,6 +362,22 @@
 
     <p class="retirada-aviso" id="retirada-aviso" hidden></p>
 
+    <!-- Agendamento. O campo existe para tirar do WhatsApp a negociação de
+         data: sem ele, todo pedido da linha Integrais vira uma conversa
+         sobre quinta ou sexta antes de virar pedido. O `min` e a validação
+         saem de agenda.js e mudam conforme o carrinho. -->
+    <div class="campo campo--duplo" id="campo-agenda">
+      <label class="campo">
+        <span>Para quando?</span>
+        <input type="date" id="data-entrega" name="data-entrega" required>
+      </label>
+      <label class="campo">
+        <span>Horário</span>
+        <select id="janela" name="janela"></select>
+      </label>
+      <small class="campo__ajuda" id="ajuda-agenda"></small>
+    </div>
+
     <label class="campo">
       <span>Pagamento</span>
       <select id="pagamento" name="pagamento"></select>
@@ -374,7 +390,7 @@
 
     <label class="campo">
       <span>Observações</span>
-      <textarea id="observacoes" rows="3" placeholder="Embalagem separada, horário de entrega…"></textarea>
+      <textarea id="observacoes" rows="3" placeholder="Embalagem separada, ponto de referência…"></textarea>
     </label>
 
     <!-- O formulário volta preenchido na próxima visita. Quem guarda CPF e

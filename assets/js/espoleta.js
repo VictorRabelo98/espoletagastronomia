@@ -2567,6 +2567,124 @@ function fechar() {
 return { inicializar, aberto, abrir, fechar };
 })();
 
+const M_agenda = (function () {
+const { CALENDARIO, HORARIOS } = M_config;
+/**
+ * Agendamento: para quando o cliente quer o pedido.
+ *
+ * Três regras se cruzam aqui, e nenhuma delas é opcional:
+ *
+ *   1. A loja funciona de segunda a sexta (`HORARIOS`).
+ *   2. Entregas saem a partir das 14h; retirada acompanha o expediente.
+ *   3. A linha Integrais só é entregue quinta e sexta (`CALENDARIO`).
+ *
+ * A terceira é a que mais gera conversa perdida: sem ela no formulário, o
+ * cliente escolhe segunda-feira, a loja precisa responder que não dá, e o
+ * pedido fica em negociação de data em vez de confirmado. Barrar aqui custa
+ * um aviso; barrar no WhatsApp custa um pedido.
+ */
+
+
+/** Janelas oferecidas. A primeira de cada modo é o padrão. */
+const JANELAS = {
+  entrega: [
+    'A partir das 14h',
+    'Entre 14h e 16h',
+    'Entre 16h e 18h',
+    'Combinar no WhatsApp'
+  ],
+  retirada: [
+    'Entre 10h e 12h',
+    'Entre 12h e 14h',
+    'Entre 14h e 16h',
+    'Entre 16h e 18h',
+    'Combinar no WhatsApp'
+  ]
+};
+
+const DIA_MS = 86400000;
+
+function abreNoDia(diaSemana) {
+  return Array.isArray(HORARIOS[diaSemana]);
+}
+
+/** Data local em ISO (yyyy-mm-dd) — `toISOString` daria o dia em UTC. */
+function paraIso(d) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dia = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${dia}`;
+}
+
+function deIso(iso) {
+  const [a, m, d] = String(iso).split('-').map(Number);
+  // Construtor por partes, e não `new Date(iso)`: a string com hífens é lida
+  // como UTC, e no fuso de Brasília isso devolve o dia anterior.
+  return new Date(a, m - 1, d);
+}
+
+/** Dias da semana aceitos, considerando a linha dos itens no carrinho. */
+function diasAceitos(temIntegral) {
+  const base = [0, 1, 2, 3, 4, 5, 6].filter(abreNoDia);
+  if (!temIntegral) return base;
+  return base.filter((d) => CALENDARIO.integral.diasEntrega.includes(d));
+}
+
+/**
+ * Primeira data possível.
+ *
+ * Pedido feito hoje não sai hoje: a produção é do dia seguinte em diante.
+ * Começa em amanhã e anda até cair num dia aceito.
+ */
+function primeiraData(temIntegral, hoje = new Date()) {
+  const aceitos = diasAceitos(temIntegral);
+  const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+  for (let i = 0; i < 30; i += 1) {
+    if (aceitos.includes(d.getDay())) return paraIso(d);
+    d.setTime(d.getTime() + DIA_MS);
+  }
+  return paraIso(d);
+}
+
+/** Até onde a agenda aceita marcar. Dois meses cobrem encomenda de festa. */
+function ultimaData(hoje = new Date()) {
+  return paraIso(new Date(hoje.getFullYear(), hoje.getMonth() + 2, hoje.getDate()));
+}
+
+/**
+ * Valida a data escolhida.
+ * @returns {{ok: true} | {ok: false, motivo: string}}
+ */
+function validar(iso, temIntegral, hoje = new Date()) {
+  if (!iso) return { ok: false, motivo: 'Escolha a data em que quer receber o pedido.' };
+  const d = deIso(iso);
+  if (Number.isNaN(d.getTime())) return { ok: false, motivo: 'Data inválida.' };
+
+  const amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+  if (d < amanha) {
+    return { ok: false, motivo: 'A data precisa ser a partir de amanhã — a produção é do dia seguinte em diante.' };
+  }
+  if (!abreNoDia(d.getDay())) {
+    return { ok: false, motivo: 'A loja funciona de segunda a sexta. Escolha um dia útil.' };
+  }
+  if (temIntegral && !CALENDARIO.integral.diasEntrega.includes(d.getDay())) {
+    return { ok: false, motivo: `${CALENDARIO.integral.entrega}. Escolha uma quinta ou uma sexta, ou tire os itens integrais do pedido.` };
+  }
+  return { ok: true };
+}
+
+/** "quinta, 18/12" — dia da semana ajuda a conferir sem abrir calendário. */
+function porExtenso(iso) {
+  if (!iso) return '';
+  const d = deIso(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const semana = d.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const curta = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return `${semana}, ${curta}`;
+}
+
+return { JANELAS, paraIso, deIso, diasAceitos, primeiraData, ultimaData, validar, porExtenso };
+})();
+
 const M_analytics = (function () {
 
 /**
@@ -3963,6 +4081,12 @@ function gerarComprovante(pedido) {
        ? (pedido.retiradaEndereco || pedido.entrega.nome)
        : (pedido.localidade ? pedido.localidade.nome : pedido.entrega.nome)],
     ...(pedido.endereco ? [['Endereço', pedido.endereco]] : []),
+    // A data combinada entra no comprovante, e não só na conversa: é o
+    // papel que fica com o cliente, e é nele que ele vai conferir o dia
+    // quando a semana virar.
+    ...(pedido.dataEntregaTexto
+      ? [['Quando', pedido.dataEntregaTexto + (pedido.janela ? ` · ${pedido.janela.toLowerCase()}` : '')]]
+      : []),
     ['Pagamento', pedido.pagamento + (pedido.troco ? ` (troco para ${pedido.troco})` : '')]
   ]);
 
@@ -4138,80 +4262,124 @@ const { descreverEscolhas } = M_carrinho;
 // Alguns clientes truncam deep links muito longos. Mantemos folga.
 const LIMITE = 1500;
 
+/**
+ * Linha divisória. Curta de propósito: o WhatsApp não quebra linha no meio
+ * de uma sequência sem espaço, e uma régua longa estoura a largura em tela
+ * pequena e vira duas linhas tortas.
+ */
+const REGUA = '━━━━━━━━━━━━━━━━';
+
+/** Rótulo em negrito e caixa alta — único recurso de hierarquia que o
+ *  WhatsApp oferece, já que não há tamanho nem cor de fonte. */
+function secao(titulo) {
+  return `*${titulo.toUpperCase()}*`;
+}
+
+/** (61) 99835-2232 — a loja lê e disca sem reformatar na cabeça. */
+function telefone(bruto) {
+  const d = String(bruto || '').replace(/\D/g, '');
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return String(bruto || '').trim();
+}
+
 function montarTexto(pedido, { compacto = false } = {}) {
-  const linhas = [];
+  const l = [];
 
-  if (MODO_TESTE) linhas.push('*[TESTE] Pedido de teste — não processar*', '');
+  if (MODO_TESTE) l.push('*[TESTE] Pedido de teste — não processar*', '');
 
-  // Quando algum valor não está fechado, o que vai na mensagem é referência,
-  // e isso precisa estar escrito antes dos números, não depois. São duas
-  // causas possíveis e elas podem vir juntas.
+  // O aviso de orçamento vem antes dos números, e não depois: quem lê no
+  // celular decide nos primeiros segundos se aquilo é um valor fechado.
   if (pedido.sobConsulta) {
     const faltas = [];
     if (pedido.consultaAtacado) faltas.push('valores de atacado');
     if (pedido.consultaEntrega) faltas.push('taxa de entrega');
-    linhas.push(`*ORÇAMENTO — ${faltas.join(' e ')} a confirmar*`, '');
+    l.push(`*ORÇAMENTO — ${faltas.join(' e ')} a confirmar*`, '');
   }
 
-  linhas.push(`*Pedido ${pedido.numero}* — ${LOJA.nome}`);
-  linhas.push(pedido.dataHora);
-  linhas.push('');
-  linhas.push(`*Cliente:* ${pedido.cliente}`);
-  if (pedido.documento) {
-    linhas.push(`*${pedido.tipoCliente.documento}:* ${pedido.documento}`);
-  }
-  if (pedido.contato) linhas.push(`*Contato:* ${pedido.contato}`);
-  // Retirada só quando a taxa é 0 de verdade. null é entrega com valor a
-  // combinar — chamar isso de retirada mandaria a dona buscar o cliente.
-  const ehRetirada = pedido.entrega.taxa === 0;
-  linhas.push(`*${ehRetirada ? 'Retirada' : 'Entrega'}:* ${pedido.entrega.nome}`);
-  if (pedido.endereco) linhas.push(`*Endereço:* ${pedido.endereco}`);
-  linhas.push(`*Pagamento:* ${pedido.pagamento}${pedido.troco ? ` (troco para ${pedido.troco})` : ''}`);
-  linhas.push('');
-  linhas.push('*Itens*');
+  // Cabeçalho: número do pedido é o que a loja usa para achar a conversa
+  // depois, então é a primeira linha e a única em negrito aqui.
+  l.push(`*PEDIDO ${pedido.numero}*`);
+  l.push(`_${LOJA.nome} ${LOJA.descritivo.charAt(0) + LOJA.descritivo.slice(1).toLowerCase()} · ${pedido.dataHora}_`);
+  l.push('');
 
-  for (const l of pedido.itens) {
-    const valor = brl.format(l.precoUnit * l.qtd);
-    const opcoes = descreverEscolhas(l);
+  // ITENS primeiro, e não os dados do cliente: a primeira pergunta de quem
+  // recebe o pedido é o que precisa produzir. Endereço e contato só
+  // importam depois que a produção está decidida.
+  l.push(REGUA);
+  l.push(secao('itens'));
+  for (const li of pedido.itens) {
+    const valor = brl.format(li.precoUnit * li.qtd);
+    const opcoes = descreverEscolhas(li);
     if (compacto) {
-      linhas.push(`${l.qtd}x ${l.nome}${opcoes ? ` (${opcoes})` : ''} ${valor}`);
+      l.push(`${li.qtd}x ${li.nome}${opcoes ? ` (${opcoes})` : ''} — ${valor}`);
     } else {
-      linhas.push(`• ${l.qtd}x ${l.nome} — ${valor}`);
-      if (opcoes) linhas.push(`   ${opcoes}`);
+      l.push(`• ${li.qtd}x ${li.nome} — ${valor}`);
+      if (opcoes) l.push(`   ${opcoes}`);
     }
   }
 
-  linhas.push('');
-  linhas.push(`Unidades: ${pedido.unidades}`);
-  linhas.push(`Subtotal: ${brl.format(pedido.subtotal)}`);
-  const onde = pedido.localidade ? ` — ${pedido.localidade.nome}` : '';
-  if (pedido.taxa === null) linhas.push(`Entrega${onde}: a combinar`);
-  else if (pedido.taxa > 0) linhas.push(`Entrega${onde}: ${brl.format(pedido.taxa)}`);
-  else if (pedido.retiradaEndereco) linhas.push(`Retirada: ${pedido.retiradaEndereco}`);
+  // QUANDO logo depois dos itens: é a informação que decide a agenda de
+  // produção da semana.
+  if (pedido.dataEntregaTexto) {
+    l.push('');
+    l.push(secao('quando'));
+    l.push(`${pedido.dataEntregaTexto}${pedido.janela ? ` · ${pedido.janela.toLowerCase()}` : ''}`);
+  }
+
+  l.push('');
+  const ehRetirada = pedido.entrega.taxa === 0;
+  if (ehRetirada) {
+    l.push(secao('retirada'));
+    if (pedido.retiradaEndereco) l.push(pedido.retiradaEndereco);
+  } else {
+    const onde = pedido.localidade ? ` · ${pedido.localidade.nome}` : '';
+    l.push(secao('entrega') + onde);
+    if (pedido.endereco) l.push(pedido.endereco);
+  }
+
+  l.push('');
+  l.push(secao('cliente'));
+  l.push(pedido.documento
+    ? `${pedido.cliente} · ${pedido.tipoCliente.documento} ${pedido.documento}`
+    : pedido.cliente);
+  if (pedido.contato) l.push(telefone(pedido.contato));
+
+  l.push('');
+  l.push(secao('pagamento'));
+  l.push(`${pedido.pagamento}${pedido.troco ? ` — troco para ${pedido.troco}` : ''}`);
+
+  if (pedido.observacoes) {
+    l.push('');
+    l.push(secao('observações'));
+    l.push(pedido.observacoes);
+  }
+
+  // Fechamento: total por último, isolado pela régua, porque é o número que
+  // a loja confere em voz alta com o cliente.
+  l.push('');
+  l.push(REGUA);
+  l.push(`${pedido.unidades} unidades · subtotal ${brl.format(pedido.subtotal)}`);
+  if (pedido.taxa === null) l.push('Entrega: a combinar');
+  else if (pedido.taxa > 0) l.push(`Entrega: ${brl.format(pedido.taxa)}`);
   if (pedido.sobConsulta) {
-    linhas.push(`*Total de referência: ${brl.format(pedido.total)}*`);
+    l.push(`*TOTAL DE REFERÊNCIA: ${brl.format(pedido.total)}*`);
     const faltas = [];
     if (pedido.consultaAtacado) faltas.push('valor de atacado');
     if (pedido.consultaEntrega) faltas.push('taxa de entrega');
-    linhas.push(`(falta confirmar: ${faltas.join(' e ')})`);
+    l.push(`_falta confirmar: ${faltas.join(' e ')}_`);
   } else {
-    linhas.push(`*Total: ${brl.format(pedido.total)}*`);
+    l.push(`*TOTAL: ${brl.format(pedido.total)}*`);
   }
 
-  // Prazo da linha integral, no corpo da mensagem e não só no site: é por
-  // aqui que cliente e loja combinam o dia, e o que não está escrito na
-  // conversa não existe depois.
+  // Prazo da linha integral por escrito na conversa: o que não está na
+  // conversa não existe na hora de cobrar o combinado.
   if (pedido.temIntegral) {
-    linhas.push('');
-    linhas.push(`_${CALENDARIO.integral.entrega}._`);
+    l.push('');
+    l.push(`_${CALENDARIO.integral.entrega}._`);
   }
 
-  if (pedido.observacoes) {
-    linhas.push('');
-    linhas.push(`*Observações:* ${pedido.observacoes}`);
-  }
-
-  const texto = linhas.join('\n');
+  const texto = l.join('\n');
   if (texto.length > LIMITE && !compacto) return montarTexto(pedido, { compacto: true });
   return texto;
 }
@@ -4290,12 +4458,14 @@ const { gerarComprovante } = M_comprovante;
 const whatsapp = M_whatsapp;
 const tema = M_tema;
 const interfaceUI = M_interface;
+const agenda = M_agenda;
 const analytics = M_analytics;
 const { icone } = M_pictogramas;
 const { conjunto, logotipo } = M_marca;
 const intro = M_intro;
 const cenario = M_cenario;
 const cadastro = M_cadastro;
+
 
 
 
@@ -4360,6 +4530,9 @@ const el = {
   campoCep: $('#campo-cep'),
   ajudaCep: $('#ajuda-cep'),
   retiradaAviso: $('#retirada-aviso'),
+  dataEntrega: $('#data-entrega'),
+  janela: $('#janela'),
+  ajudaAgenda: $('#ajuda-agenda'),
   cadastroNota: $('#cadastro-nota'),
   cadastroApagar: $('#cadastro-apagar'),
   pagamento: $('#pagamento'),
@@ -4947,6 +5120,7 @@ function desenharBarra() {
 }
 
 function desenharResumo() {
+  ajustarAgenda();
   const { subtotal, taxa, total, itens, entrega } = carrinho.totais();
 
   el.resumo.innerHTML = blocosAgrupados() + carrinho
@@ -5287,6 +5461,8 @@ function desenharMinimos() {
  */
 function aplicarEntrega() {
   const retira = el.entrega.value === 'retirada';
+  // as janelas de horário diferem entre entrega e retirada
+  setTimeout(ajustarAgenda, 0);
   carrinho.definirEntrega(retira ? 'retirada' : faixaDaLocalidade(el.localidade.value));
 
   if (el.campoCep) el.campoCep.hidden = retira;
@@ -5336,6 +5512,39 @@ function mostrarErro(mensagem) {
   el.erro.hidden = false;
 }
 
+/**
+ * Mantém a agenda coerente com o carrinho e com o modo de entrega.
+ *
+ * É chamada sempre que o pedido muda porque as regras dependem dele: tirar
+ * o último item integral libera a semana inteira, e acrescentar um volta a
+ * fechar em quinta e sexta. Uma data que deixou de valer é apagada em vez
+ * de ficar na tela parecendo aceita.
+ */
+function ajustarAgenda() {
+  if (!el.dataEntrega) return;
+  const integral = temIntegralNoPedido();
+  const retira = el.entrega.value === 'retirada';
+
+  el.dataEntrega.min = agenda.primeiraData(integral);
+  el.dataEntrega.max = agenda.ultimaData();
+
+  const janelas = agenda.JANELAS[retira ? 'retirada' : 'entrega'];
+  const escolhida = el.janela.value;
+  el.janela.innerHTML = janelas
+    .map((j) => `<option value="${j}">${j}</option>`)
+    .join('');
+  if (janelas.includes(escolhida)) el.janela.value = escolhida;
+
+  if (el.dataEntrega.value) {
+    const v = agenda.validar(el.dataEntrega.value, integral);
+    if (!v.ok) el.dataEntrega.value = '';
+  }
+
+  el.ajudaAgenda.textContent = integral
+    ? `${CALENDARIO.integral.entrega}.`
+    : (retira ? 'Retirada na loja, de segunda a sexta.' : ENTREGA_RESUMO + ', de segunda a sexta.');
+}
+
 function montarPedido() {
   const { subtotal, taxa, total, itens, entrega } = carrinho.totais();
   const nome = el.nome.value.trim();
@@ -5357,6 +5566,12 @@ function montarPedido() {
     return null;
   }
   if (!el.campoEndereco.hidden && !endereco) { mostrarErro('Informe o endereço da entrega.'); return null; }
+  const quando = agenda.validar(el.dataEntrega.value, temIntegralNoPedido());
+  if (!quando.ok) {
+    mostrarErro(quando.motivo);
+    el.dataEntrega.focus();
+    return null;
+  }
   const curtas = linhasAbaixoDoMinimo();
   if (curtas.length) {
     mostrarErro(curtas
@@ -5400,6 +5615,9 @@ function montarPedido() {
     localidade: el.campoLocalidade.hidden ? null : localidade(el.localidade.value),
     retiradaEndereco: el.entrega.value === 'retirada' ? RETIRADA_ENDERECO : '',
     pagamento: el.pagamento.value,
+    dataEntrega: el.dataEntrega.value,
+    dataEntregaTexto: agenda.porExtenso(el.dataEntrega.value),
+    janela: el.janela.value,
     troco: el.campoTroco.hidden ? '' : $('#troco').value.trim(),
     observacoes: $('#observacoes').value.trim(),
     itens: carrinho.linhas(),
