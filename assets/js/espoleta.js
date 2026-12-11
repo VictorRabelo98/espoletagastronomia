@@ -3359,7 +3359,7 @@ function pictoDaCategoria(categoriaId) {
   return (c && c.picto) || 'generico';
 }
 
-async function carregar(url = 'dados/catalogo.json') {
+async function carregar(url = 'dados/catalogo.json?v=9ead183d') {
   const resposta = await fetch(url, { cache: 'no-cache' });
   if (!resposta.ok) throw new Error(`catálogo indisponível (HTTP ${resposta.status})`);
   dados = await resposta.json();
