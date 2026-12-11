@@ -401,7 +401,12 @@
   </form>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<!-- jsPDF servido do próprio domínio, não de CDN. Enquanto vinha do
+     cdnjs, o comprovante dependia de um terceiro responder: bloqueador de
+     anúncio, DNS de operadora, rede corporativa ou simples instabilidade
+     derrubavam o botão sem qualquer sinal na tela além de "não foi gerado".
+     Local, só falha se o site inteiro falhar. -->
+<script src="assets/js/jspdf.umd.min.js" defer></script>
 <script src="assets/js/espoleta.js" defer></script>
 
 <!-- Dados estruturados (schema.org). Isto é o que alimenta a busca LOCAL:

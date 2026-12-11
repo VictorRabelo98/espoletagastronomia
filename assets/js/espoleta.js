@@ -3868,6 +3868,42 @@ const L = 80; // largura do cupom em mm
 const M = 6; // margem lateral
 
 /**
+ * Escreve texto, e nunca derruba o comprovante inteiro por causa de um
+ * campo vazio.
+ *
+ * O jsPDF lança `Invalid arguments passed to jsPDF.text` quando recebe
+ * `undefined`, e como toda a geração roda dentro de um try/catch só, um
+ * único campo ausente apagava o PDF inteiro — foi exatamente o que
+ * aconteceu quando a chamada da marca foi dividida em verde e amarela e
+ * `LOJA.chamada` deixou de existir sem que nada aqui acusasse.
+ * Linha vazia agora simplesmente não é impressa.
+ */
+function escrever(doc, texto, x, y, opcoes) {
+  if (texto === undefined || texto === null) return;
+  // Array é a forma do jsPDF para várias linhas; achatar em string juntaria
+  // tudo com vírgula numa linha só, que foi o que o rodapé virou.
+  if (Array.isArray(texto)) {
+    const linhas = texto.filter((t) => t !== undefined && t !== null).map(String);
+    if (!linhas.length) return;
+    doc.text(linhas, x, y, opcoes);
+    return;
+  }
+  const s = String(texto);
+  if (!s.trim()) return;
+  doc.text(s, x, y, opcoes);
+}
+
+/** A chamada acompanha a versão da marca que o cliente está vendo. */
+function chamadaDaVersao() {
+  const verde = typeof document !== 'undefined'
+    && document.documentElement.dataset.tema === 'dark';
+  const par = verde
+    ? [LOJA.chamadaVerde, LOJA.chamadaVerde2]
+    : [LOJA.chamadaAmarela, LOJA.chamadaAmarela2];
+  return par.filter(Boolean).join(' · ');
+}
+
+/**
  * Gera o comprovante de pedido.
  * Este PDF é documento COMERCIAL. Não substitui NFC-e nem qualquer
  * documento fiscal eletrônico autorizado pela SEFAZ.
@@ -3885,12 +3921,12 @@ function gerarComprovante(pedido) {
   doc.setTextColor(...PRETO);
   doc.setFont('helvetica', 'bolditalic');
   doc.setFontSize(19);
-  doc.text(LOJA.nome.toUpperCase(), L / 2, 10.5, { align: 'center' });
+  escrever(doc, LOJA.nome.toUpperCase(), L / 2, 10.5, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
-  doc.text(LOJA.descritivo, L / 2, 14.6, { align: 'center', charSpace: 0.5 });
+  escrever(doc, LOJA.descritivo, L / 2, 14.6, { align: 'center', charSpace: 0.5 });
   doc.setFontSize(6);
-  doc.text(LOJA.chamada, L / 2, 19, { align: 'center', maxWidth: L - 8 });
+  escrever(doc, chamadaDaVersao(), L / 2, 19, { align: 'center', maxWidth: L - 8 });
 
   y = 28;
 
@@ -3900,19 +3936,19 @@ function gerarComprovante(pedido) {
     doc.setTextColor(...DOURADO);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7);
-    doc.text(MODO_DEMO ? 'DEMONSTRACAO — SEM VALOR FISCAL' : 'COMPROVANTE DE TESTE — SEM VALIDADE', L / 2, 26.2, { align: 'center' });
+    escrever(doc, MODO_DEMO ? 'DEMONSTRACAO — SEM VALOR FISCAL' : 'COMPROVANTE DE TESTE — SEM VALIDADE', L / 2, 26.2, { align: 'center' });
     y = 34;
   }
 
   doc.setTextColor(...PRETO);
   doc.setFontSize(9);
   doc.setFont('helvetica', 'bold');
-  doc.text(`Pedido ${pedido.numero}`, M, y);
+  escrever(doc, `Pedido ${pedido.numero}`, M, y);
   y += 4.5;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  doc.text(pedido.dataHora, M, y);
+  escrever(doc, pedido.dataHora, M, y);
   y += 5;
 
   y = bloco(doc, y, [
@@ -3936,8 +3972,8 @@ function gerarComprovante(pedido) {
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
-  doc.text('Item', M, y);
-  doc.text('Valor', L - M, y, { align: 'right' });
+  escrever(doc, 'Item', M, y);
+  escrever(doc, 'Valor', L - M, y, { align: 'right' });
   y += 3;
   linha(doc, y);
   y += 4.5;
@@ -3946,8 +3982,8 @@ function gerarComprovante(pedido) {
   for (const item of pedido.itens) {
     const rotulo = `${item.qtd}x ${item.nome}`;
     const linhas = doc.splitTextToSize(rotulo, L - M * 2 - 18);
-    doc.text(linhas, M, y);
-    doc.text(brl.format(item.precoUnit * item.qtd), L - M, y, { align: 'right' });
+    escrever(doc, linhas, M, y);
+    escrever(doc, brl.format(item.precoUnit * item.qtd), L - M, y, { align: 'right' });
     y += linhas.length * 3.6;
 
     const opcoes = descreverEscolhas(item);
@@ -3955,7 +3991,7 @@ function gerarComprovante(pedido) {
       doc.setFontSize(6.5);
       doc.setTextColor(90, 90, 90);
       const detalhe = doc.splitTextToSize(opcoes, L - M * 2 - 20);
-      doc.text(detalhe, M + 3, y + 2.6);
+      escrever(doc, detalhe, M + 3, y + 2.6);
       y += detalhe.length * 3 + 2.6;
       doc.setFontSize(7.5);
       doc.setTextColor(...PRETO);
@@ -3995,7 +4031,7 @@ function gerarComprovante(pedido) {
     }
     const aviso = doc.splitTextToSize(
       `ORÇAMENTO. ${motivos.join(' ')} A loja confirma os valores.`, L - M * 2);
-    doc.text(aviso, M, y);
+    escrever(doc, aviso, M, y);
     y += aviso.length * 3.1;
   }
 
@@ -4009,7 +4045,7 @@ function gerarComprovante(pedido) {
     const prazo = doc.splitTextToSize(
       `${CALENDARIO.integral.entrega}. ${CALENDARIO.integral.producao}.`,
       L - M * 2);
-    doc.text(prazo, M, y);
+    escrever(doc, prazo, M, y);
     y += prazo.length * 3.1;
   }
 
@@ -4017,11 +4053,11 @@ function gerarComprovante(pedido) {
     y += 2;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.5);
-    doc.text('Observações', M, y);
+    escrever(doc, 'Observações', M, y);
     y += 3.8;
     doc.setFont('helvetica', 'normal');
     const obs = doc.splitTextToSize(pedido.observacoes, L - M * 2);
-    doc.text(obs, M, y);
+    escrever(doc, obs, M, y);
     y += obs.length * 3.6;
   }
 
@@ -4029,9 +4065,9 @@ function gerarComprovante(pedido) {
     y += 3;
     doc.setFontSize(7);
     doc.setFont('helvetica', 'bold');
-    doc.text(`Pix (${PIX.tipo}): `, M, y);
+    escrever(doc, `Pix (${PIX.tipo}): `, M, y);
     doc.setFont('helvetica', 'normal');
-    doc.text(PIX.chave, M + 22, y);
+    escrever(doc, PIX.chave, M + 22, y);
     y += 4;
   }
 
@@ -4046,7 +4082,7 @@ function gerarComprovante(pedido) {
       `${LOJA.nome} ${LOJA.descritivo} — ${LOJA.endereco} — Tele-entrega ${LOJA.telefoneExibicao} — ${LOJA.instagram}`,
     L - M * 2
   );
-  doc.text(rodape, M, y);
+  escrever(doc, rodape, M, y);
 
   return { doc, nomeArquivo: `pedido-${pedido.numero}.pdf` };
 }
@@ -4056,10 +4092,10 @@ function bloco(doc, y, pares) {
   for (const [rotulo, valor] of pares) {
     if (!valor) continue;
     doc.setFont('helvetica', 'bold');
-    doc.text(`${rotulo}:`, M, y);
+    escrever(doc, `${rotulo}:`, M, y);
     doc.setFont('helvetica', 'normal');
     const texto = doc.splitTextToSize(String(valor), L - M * 2 - 20);
-    doc.text(texto, M + 20, y);
+    escrever(doc, texto, M + 20, y);
     y += texto.length * 3.6 + 0.8;
   }
   return y;
@@ -4069,8 +4105,8 @@ function totalLinha(doc, y, rotulo, valor, forte) {
   doc.setFont('helvetica', forte ? 'bold' : 'normal');
   doc.setFontSize(forte ? 10 : 8);
   doc.setTextColor(...(forte ? VERDE : PRETO));
-  doc.text(rotulo, M, y);
-  doc.text(valor, L - M, y, { align: 'right' });
+  escrever(doc, rotulo, M, y);
+  escrever(doc, valor, L - M, y, { align: 'right' });
   doc.setTextColor(...PRETO);
   return y + (forte ? 6 : 4.4);
 }
@@ -4185,9 +4221,37 @@ function montarLink(pedido) {
   return `https://wa.me/${numeroDestino()}?text=${encodeURIComponent(montarTexto(pedido))}`;
 }
 
+/**
+ * Abre o link numa aba nova, preservando o catálogo.
+ *
+ * Ir embora da página, como fazíamos antes, custava caro: quem voltava pelo
+ * botão do navegador encontrava o carrinho vazio em qualquer aparelho onde o
+ * localStorage estivesse desligado, e quem queria acrescentar um item depois
+ * de ver o resumo tinha que montar tudo de novo.
+ *
+ * `window.open` sem `noopener` na string de opções é proposital: com ela, o
+ * Chrome devolve `null` por padrão e não dá para distinguir "abriu" de
+ * "bloqueado". Abrimos, e desligamos o `opener` logo em seguida — mesmo
+ * efeito de segurança, com retorno utilizável.
+ *
+ * Se mesmo dentro do clique a aba for bloqueada (iOS antigo, bloqueador
+ * agressivo), navega na própria aba: perder o catálogo aberto é ruim, perder
+ * o pedido é pior.
+ */
+function emNovaAba(url) {
+  let aba = null;
+  try {
+    aba = window.open(url, '_blank');
+  } catch { /* alguns navegadores lançam em vez de devolver null */ }
+  if (aba) {
+    try { aba.opener = null; } catch { /* cross-origin, já está isolado */ }
+    return;
+  }
+  window.location.href = url;
+}
+
 function abrir(pedido) {
-  // Navegação direta preserva o gesto do usuário; window.open é bloqueado em alguns iOS.
-  window.location.href = montarLink(pedido);
+  emNovaAba(montarLink(pedido));
 }
 
 /**
@@ -4201,8 +4265,7 @@ function abrirDuvida(texto) {
     '',
     String(texto).trim()
   ].filter(Boolean).join('\n');
-  window.location.href =
-    `https://wa.me/${numeroDestino()}?text=${encodeURIComponent(corpo)}`;
+  emNovaAba(`https://wa.me/${numeroDestino()}?text=${encodeURIComponent(corpo)}`);
 }
 
 return { montarTexto, montarLink, abrir, abrirDuvida };
@@ -5365,7 +5428,12 @@ function finalizar(destino) {
       analytics.evento('baixar_comprovante', { value: total, currency: 'BRL', quantidade: itens });
     } catch (erro) {
       console.error(erro);
-      mostrarErro('O comprovante não foi gerado. Tente de novo ou envie direto no WhatsApp.');
+      // Distinguir "a biblioteca não carregou" de "a geração quebrou" poupa
+      // meia hora de investigação: a primeira é problema de rede e some ao
+      // recarregar, a segunda é defeito nosso e não some nunca.
+      mostrarErro(typeof window.jspdf === 'undefined'
+        ? 'O gerador de PDF não carregou. Recarregue a página e tente de novo.'
+        : 'O comprovante não foi gerado. Tente de novo ou envie direto no WhatsApp.');
     }
     return;
   }
