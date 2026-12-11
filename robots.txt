@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://victorrabelo98.github.io/espoletagastronomia/sitemap.xml
+Sitemap: https://espoletagastronomia.com.br/sitemap.xml

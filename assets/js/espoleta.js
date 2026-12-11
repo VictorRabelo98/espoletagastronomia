@@ -2593,8 +2593,8 @@ const MEDICAO = '';
 // Domínios onde a medição vale. Qualquer outro lugar — file://, localhost,
 // uma prévia aberta na máquina de alguém — fica de fora.
 const DOMINIOS = [
-  'victorrabelo98.github.io',
-  'espoleta.grastronomia.site'
+  'espoletagastronomia.com.br',
+  'victorrabelo98.github.io'
 ];
 
 let ligado = false;
