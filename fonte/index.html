@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espoleta Gastronomia — Salgados e Empadas em Brasília</title>
+<meta name="description" content="Salgados e empadas em Brasília: integrais de massa podre, linha Cafés e congelados. Peça pelo WhatsApp. Entrega na Asa Norte e no DF, retirada na CLN 109.">
+<link rel="canonical" href="https://espoletagastronomia.com.br/">
+<meta name="theme-color" content="#EBCC00">
+
+<!-- Prévia do link. É o que aparece quando alguém cola o endereço no
+     WhatsApp — e, neste site, compartilhar no WhatsApp é a principal via de
+     divulgação. Sem estas tags o link chega como uma linha de texto cinza. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Espoleta Gastronomia">
+<meta property="og:url" content="https://espoletagastronomia.com.br/">
+<meta property="og:title" content="Espoleta Gastronomia — Salgados e Empadas em Brasília">
+<meta property="og:description" content="Integrais de massa podre, linha Cafés e congelados. Monte o pedido e envie no WhatsApp. Entrega na Asa Norte e no DF.">
+<meta property="og:image" content="https://espoletagastronomia.com.br/assets/img/previa-link.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mesa com bandejas de salgados da Espoleta Gastronomia">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/favicon-512.png">
+<link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/estilo.css">
+</head>
+<body>
+
+<a class="pular" href="#lista">Pular para o catálogo</a>
+
+<p class="banner" id="banner" role="status" hidden></p>
+
+<header class="topo">
+  <!-- Faixa de cenário. Fica vazia e oculta por padrão; só a variante com
+       fotografia de ambiente (build --nova) lhe dá altura e fundo. Precisa
+       ser um elemento, e não mais uma camada de `background` no herói:
+       `background-size: cover` responde pela caixa inteira do elemento, então
+       uma foto em cover não se deixa limitar a uma faixa — ela vazava abaixo
+       do véu e aparecia crua. -->
+  <div class="topo__cena" aria-hidden="true"></div>
+  <div class="topo__interno">
+    <!-- Conjunto da marca: um SVG só, com a geometria das pranchas 03 e 12.
+         Trigo, lettering, descritivo e logomarca vivem no mesmo sistema de
+         coordenadas, então a composição não depende de CSS nem de fonte
+         carregada — ver o cabeçalho de marca.js. -->
+    <!-- O título visível desta página é o lettering, que é geometria dentro
+         de um SVG: não existe como texto para o Google nem para um leitor de
+         tela. Daí o h1 oculto — não é truque de busca, é a legenda do
+         desenho que está logo abaixo. -->
+    <h1 class="sr-only">Espoleta Gastronomia — salgados e empadas integrais e finos em Brasília</h1>
+    <div class="assinatura" id="assinatura"></div>
+
+    <p class="chamada" id="chamada">Salgados finos</p>
+
+    <div class="topo__acoes">
+      <p class="status" id="status-loja">Verificando horário…</p>
+    </div>
+  </div>
+
+  <!-- O botão de versão vive FORA de `.topo__interno`, e isso é o que faz a
+       coisa funcionar: aquele bloco é `position: relative` (precisa ser,
+       para ficar acima da faixa de cenário), então um filho absoluto
+       ancorava nele — na caixa centrada da marca — e não no herói. Daqui,
+       como filho direto de `.topo`, o pé do herói é o pé do herói. -->
+  <div class="topo__versao">
+    <button type="button" class="botao-tema" id="botao-tema">Versão verde</button>
+  </div>
+</header>
+
+<div class="controles" id="controles">
+  <div class="controles__interno">
+    <label class="busca">
+      <span class="sr-only">Buscar no catálogo</span>
+      <input type="search" id="busca" placeholder="Buscar por nome ou palavra-chave" autocomplete="off">
+    </label>
+
+    <p class="nota-preco" id="nota-preco"></p>
+
+    <div class="regua">
+      <button type="button" class="regua__seta regua__seta--esq" id="chips-esq"
+              aria-label="Ver categorias anteriores" hidden></button>
+      <nav class="chips" id="chips" aria-label="Categorias do catálogo"></nav>
+      <button type="button" class="regua__seta regua__seta--dir" id="chips-dir"
+              aria-label="Ver mais categorias" hidden></button>
+      <button type="button" class="subir" id="subir"></button>
+    </div>
+  </div>
+</div>
+
+<aside class="guia" id="guia" hidden></aside>
+
+<main id="lista" class="lista">
+  <p class="aviso-vazio">Carregando o catálogo…</p>
+</main>
+
+<!-- Dúvidas: o cliente escreve aqui e a pergunta sai pronta no WhatsApp da
+     loja, sem precisar copiar número nem reescrever o que já digitou. -->
+<section class="duvidas" id="duvidas" aria-labelledby="duvidas-titulo">
+  <div class="duvidas__interno">
+    <h2 class="duvidas__titulo" id="duvidas-titulo">Ficou com alguma dúvida?</h2>
+    <p class="duvidas__texto">
+      Escreva sua pergunta e ela abre direto na conversa com a loja.
+    </p>
+
+    <label class="sr-only" for="duvida">Sua pergunta</label>
+    <textarea id="duvida" class="duvidas__campo" rows="3"
+              placeholder="Ex.: vocês entregam no Lago Sul? Qual o prazo para 100 unidades?"></textarea>
+
+    <p class="erro duvidas__erro" id="duvida-erro" role="alert" hidden></p>
+
+    <!-- Fora do horário o envio é bloqueado de verdade; este aviso diz
+         quando a loja volta. -->
+    <p class="fechada-aviso" id="duvida-fechada" hidden></p>
+
+    <button type="button" class="botao botao--principal duvidas__enviar" id="duvida-enviar">
+      Perguntar no WhatsApp
+    </button>
+  </div>
+</section>
+
+<footer class="rodape">
+  <div class="rodape__interno">
+    <!-- Logotipo isolado: lettering + descritivo, sem a logomarca e sem os
+         ramos. A pág. 05 do manual verde permite o logotipo sozinho e a
+         pág. 11 prevê a versão sem trigo para faixas estreitas. -->
+    <!-- Três faixas: marca centralizada, duas colunas de dados, fecho
+         centralizado. Empilhado numa coluna só, o rodapé ficava alto demais
+         — eram nove linhas de texto uma embaixo da outra. Lado a lado,
+         horário e contato ocupam a mesma altura de um deles. -->
+    <div class="assinatura assinatura--rodape" id="logotipo-rodape"></div>
+
+    <!-- A faixa é quem carrega o filete, de borda a borda do rodapé; a grade
+         vai dentro dela, centralizada e do tamanho do conteúdo. Com o filete
+         na própria grade ele herdava a largura do conteúdo e saía mais curto
+         que o filete do fecho — dois traços de comprimentos diferentes para
+         a mesma função. -->
+    <div class="rodape__faixa">
+      <div class="rodape__colunas">
+      <section class="rodape__col">
+        <h2 class="rodape__rotulo">HORÁRIO DE FUNCIONAMENTO</h2>
+        <p class="rodape__dado rodape__dado--horario" id="rodape-horario">Pedidos de segunda a sexta, 10h às 18h</p>
+        <p class="rodape__dado rodape__dado--horario" id="rodape-entrega">Entregas a partir das 14h</p>
+        <!-- Calendário por linha. A janela de pedido acima é a mesma para
+             todo mundo; o dia em que a mercadoria SAI não é — a massa
+             integral leva de segunda a quarta para ficar pronta e tudo o que
+             é integral entrega só na quinta e na sexta. Sem estas duas
+             linhas, quem pede integral na segunda espera receber na segunda. -->
+        <p class="rodape__dado rodape__dado--calendario" id="rodape-integral">Empadas e salgados integrais entregues às quintas e sextas</p>
+        <p class="rodape__dado rodape__dado--calendario" id="rodape-fina">Linha Cafés produzida e entregue de segunda a sexta</p>
+      </section>
+
+      <section class="rodape__col">
+        <h2 class="rodape__rotulo">CONTATOS</h2>
+        <!-- O telefone é o próprio link do WhatsApp: quem toca já cai na
+             conversa com a mensagem escrita. O href é montado no app.js a
+             partir de `numeroDestino()`, para não existirem dois números na
+             base. -->
+        <p class="rodape__dado">
+          <a class="rodape__zap" id="zap-rodape" href="#" rel="noopener">61.99835.2232</a>
+        </p>
+        <!-- O @ estava escrito à mão aqui E em `config.js`, e os dois
+             saíram de sincronia na primeira vez que a loja trocou de perfil.
+             Agora o rodapé é preenchido pelo config, como o telefone. -->
+        <p class="rodape__dado">
+          <a class="rodape__zap" id="instagram-rodape" href="#" rel="noopener"
+             target="_blank">@espoletagastronomia</a>
+        </p>
+      </section>
+      </div>
+    </div>
+
+    <div class="rodape__fim">
+      <!-- Informação de produto, não letra miúda: vale para o catálogo
+           inteiro, por isso saiu dos selos de item e das notas de seção. -->
+      <p class="rodape__obs">Todos os salgados podem ser congelados.</p>
+
+      <p class="rodape__nota">
+        O resumo gerado neste site registra o pedido. Não comprova pagamento e não tem valor fiscal.
+      </p>
+      <p class="rodape__nota">© <span id="ano"></span> Espoleta Gastronomia</p>
+    </div>
+  </div>
+</footer>
+
+<button type="button" class="flutuante" id="tema-flutuante"></button>
+
+<button class="barra" id="barra" type="button" hidden>
+  <span class="barra__itens" id="barra-itens">0 itens</span>
+  <span class="barra__acao">Ver pedido</span>
+  <span class="barra__total" id="barra-total" aria-live="polite">R$ 0,00</span>
+</button>
+
+<!-- foto ampliada -->
+<div class="fundo" id="fundo-zoom" hidden></div>
+<section class="painel painel--zoom" id="painel-zoom" role="dialog" aria-modal="true"
+         aria-labelledby="zoom-titulo" tabindex="-1" hidden>
+  <button type="button" id="zoom-fechar" class="botao-fechar zoom__fechar"
+          aria-label="Fechar a foto ampliada">Fechar</button>
+  <!-- O palco carrega as MESMAS fotos do cartão, no mesmo carrossel: quem
+       ampliou a peça aberta para ver o recheio quer ver a fechada logo em
+       seguida, e ter de fechar o zoom, rolar o cartão e ampliar de novo é
+       caminho longo para um gesto que a pessoa já fez uma vez lá fora.
+       Os quadros são montados pelo zoom.js, que é quem sabe quantas são. -->
+  <div class="zoom__palco" id="zoom-palco">
+    <div class="zoom__trilho" id="zoom-trilho"></div>
+    <button type="button" class="zoom__seta zoom__seta--esq" id="zoom-esq"
+            aria-label="Foto anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+    </button>
+    <button type="button" class="zoom__seta zoom__seta--dir" id="zoom-dir"
+            aria-label="Próxima foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <div class="zoom__pontos" id="zoom-pontos" aria-hidden="true"></div>
+  <!-- A legenda sai da TELA, não do documento. Ela continua sendo o nome
+       acessível do diálogo (`aria-labelledby` acima) e o que o leitor de
+       tela anuncia ao abrir a foto; some só para quem enxerga, que já está
+       vendo o salgado e não precisa que o site diga qual é. -->
+  <p class="zoom__titulo sr-only" id="zoom-titulo"></p>
+</section>
+
+<!-- painel de escolha de variações -->
+<div class="fundo" id="fundo-item" hidden></div>
+<section class="painel painel--item" id="painel-item" role="dialog" aria-modal="true" aria-labelledby="item-titulo" tabindex="-1" hidden>
+  <header class="painel__topo">
+    <h2 id="item-titulo">Item</h2>
+    <button type="button" id="item-fechar" class="botao-fechar" aria-label="Concluir e fechar as opções">Concluir</button>
+  </header>
+
+  <div class="item__foto item__foto--grande item__foto--vazia" id="item-foto" aria-hidden="true"></div>
+  <p class="item__desc" id="item-desc"></p>
+
+  <!-- Por que o contador começa em 3 e não desce. Sem a frase, o botão que
+       não responde lê como defeito. -->
+  <p class="minimo-nota" id="item-minimo" hidden></p>
+
+  <div id="item-grupos"></div>
+
+  <!-- O painel não fecha ao adicionar: este espelho é o que faz a escolha
+       da próxima configuração valer a pena sem sair daqui. -->
+  <div class="ja-no-pedido" id="item-ja" hidden></div>
+
+  <p class="erro" id="item-erro" role="alert" hidden></p>
+
+  <div class="item-rodape">
+    <!-- A quantidade pertence a ESTA configuração, não ao produto: na empada
+         são 3 de Sem Lactose/Frango, não 3 empadas genéricas. -->
+    <!-- Conta do carrinho em tempo real: o que já está lá e quanto fica se
+         esta seleção entrar. -->
+    <p class="item-conta" id="item-conta"></p>
+    <p class="item-config" id="item-config"></p>
+    <div class="resumo__controles">
+      <button type="button" class="botao-qtd" id="item-menos" aria-label="Diminuir quantidade">−</button>
+      <span class="contador" id="item-qtd">1</span>
+      <button type="button" class="botao-qtd" id="item-mais" aria-label="Aumentar quantidade">+</button>
+    </div>
+    <button type="button" class="botao botao--principal" id="item-confirmar">
+      Adicionar ao pedido <span id="item-total">R$ 0,00</span>
+    </button>
+  </div>
+</section>
+
+<!-- painel do pedido -->
+<div class="fundo" id="fundo" hidden></div>
+<section class="painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" tabindex="-1" hidden>
+  <header class="painel__topo">
+    <h2 id="painel-titulo">Seu pedido</h2>
+    <button type="button" id="fechar" class="botao-fechar" aria-label="Fechar o pedido">Fechar</button>
+  </header>
+
+  <!-- Horários no alto do painel, não no fim do formulário: quem abre o
+       pedido precisa saber AGORA que a entrega sai à tarde. -->
+  <p class="horario-aviso horario-aviso--topo" id="horario-topo"></p>
+
+  <ul class="resumo" id="resumo"></ul>
+  <div class="totais" id="totais"></div>
+
+  <form class="form" id="form-pedido" novalidate>
+    <label class="campo">
+      <span>Nome</span>
+      <input type="text" id="nome" name="nome" autocomplete="name" maxlength="60" required>
+    </label>
+
+    <label class="campo">
+      <span>Telefone</span>
+      <!-- O `id` é `telefone`, e não `contato`, porque o autofill do Chrome
+             classifica o campo pelo trio id + name + autocomplete. Com
+             `id="contato"` o telefone não era reconhecido: aceitar a sugestão
+             no campo de nome preenchia o nome e deixava o telefone vazio,
+             porque o telefone não estava no grupo que o navegador montou.
+             `inputmode` saiu junto: `type="tel"` já abre o teclado numérico,
+             e o atributo a mais não ajudava a classificação. -->
+      <input type="tel" id="telefone" name="telefone" autocomplete="tel"
+             placeholder="(61) 9…">
+    </label>
+
+    <label class="campo">
+      <span>Tipo de cliente</span>
+      <select id="tipo-cliente" name="tipo-cliente"></select>
+    </label>
+
+    <label class="campo">
+      <span id="rotulo-documento">CPF</span>
+      <input type="text" id="documento" name="documento" inputmode="numeric"
+             autocomplete="on" maxlength="18" aria-describedby="ajuda-documento" required>
+      <small class="campo__ajuda" id="ajuda-documento"></small>
+    </label>
+
+    <!-- Os dois mínimos à vista na hora do pedido: o cliente compara antes
+         de escolher entre CPF e CNPJ. -->
+    <!-- Os dois mínimos e os dois horários à vista na hora do pedido: o
+         cliente compara CPF e CNPJ antes de escolher, e descobre aqui que a
+         entrega sai à tarde — não depois de fechar o pedido. -->
+    <div class="minimos" id="minimos"></div>
+    <p class="horario-aviso" id="horario-pedido"></p>
+
+    <!-- "Como receber" e "Onde" são perguntas diferentes, e juntá-las num
+         seletor só obrigava o cliente a converter o endereço dele em
+         quilômetros — conta que ele não tem como fazer e errava para os
+         dois lados. Agora ele responde o que sabe (o nome do lugar) e a
+         taxa sai disso. -->
+    <label class="campo">
+      <span>Como receber</span>
+      <select id="entrega" name="como-receber"></select>
+    </label>
+
+    <!-- O CEP é atalho, não obrigação: preenche a localidade e a rua de uma
+         vez. A lista de localidades continua logo abaixo, para quem não
+         lembra o CEP ou está pedindo para outro endereço. -->
+    <label class="campo" id="campo-cep">
+      <span>CEP</span>
+      <input type="text" id="cep" name="cep" inputmode="numeric"
+             autocomplete="postal-code" placeholder="70750-000" maxlength="9"
+             aria-describedby="ajuda-cep">
+      <small class="campo__ajuda" id="ajuda-cep">Opcional — preenche a localidade e a rua.</small>
+    </label>
+
+    <div class="campo" id="campo-localidade">
+      <label for="localidade"><span>Localidade</span></label>
+      <select id="localidade" name="localidade" autocomplete="address-level2"></select>
+      <small class="campo__ajuda" id="ajuda-localidade"></small>
+      <!-- Atalho para quem não quer caçar o bairro na lista: o aparelho diz
+           onde está, o site mede a distância até a CLN 109 e marca a
+           localidade mais próxima. Sem permissão, nada acontece e a lista
+           continua ali. -->
+      <button type="button" class="campo__acao" id="usar-local">Usar minha localização</button>
+    </div>
+
+    <label class="campo" id="campo-endereco">
+      <span>Endereço</span>
+      <input type="text" id="endereco" name="endereco" autocomplete="street-address" maxlength="120" placeholder="Quadra, bloco, apartamento">
+    </label>
+
+    <p class="retirada-aviso" id="retirada-aviso" hidden></p>
+
+    <!-- Agendamento. O campo existe para tirar do WhatsApp a negociação de
+         data: sem ele, todo pedido da linha Integrais vira uma conversa
+         sobre quinta ou sexta antes de virar pedido. O `min` e a validação
+         saem de agenda.js e mudam conforme o carrinho. -->
+    <div class="campo campo--duplo" id="campo-agenda">
+      <label class="campo">
+        <span>Para quando?</span>
+        <input type="date" id="data-entrega" name="data-entrega" required>
+      </label>
+      <label class="campo">
+        <span>Horário</span>
+        <select id="janela" name="janela"></select>
+      </label>
+      <small class="campo__ajuda" id="ajuda-agenda"></small>
+    </div>
+
+    <label class="campo">
+      <span>Pagamento</span>
+      <select id="pagamento" name="pagamento"></select>
+    </label>
+
+    <label class="campo" id="campo-troco" hidden>
+      <span>Troco para</span>
+      <input type="text" id="troco" inputmode="decimal" placeholder="R$ 50,00">
+    </label>
+
+    <label class="campo">
+      <span>Observações</span>
+      <textarea id="observacoes" rows="3" maxlength="300" placeholder="Embalagem separada, ponto de referência…"></textarea>
+    </label>
+
+    <!-- O formulário volta preenchido na próxima visita. Quem guarda CPF e
+         telefone de alguém precisa dizer que guarda e oferecer o apagar no
+         mesmo lugar — não enterrado numa configuração. -->
+    <p class="cadastro-nota" id="cadastro-nota" hidden>
+      <span>Seus dados ficam salvos só neste navegador, para o próximo pedido.</span>
+      <button type="button" class="cadastro-nota__apagar" id="cadastro-apagar">Apagar meus dados</button>
+    </p>
+
+    <p class="erro" id="erro" role="alert" hidden></p>
+
+    <p class="fechada-aviso" id="aviso-fechada" hidden></p>
+
+    <div class="acoes">
+      <button type="button" class="botao botao--principal" id="enviar">Enviar pedido no WhatsApp</button>
+      <button type="button" class="botao botao--secundario" id="baixar">Baixar resumo do pedido</button>
+    </div>
+
+    <p class="nota-fiscal">
+      O resumo registra o que foi pedido, para você e para a loja. <strong>Não
+      comprova pagamento</strong> — o recibo do Pix, no app do seu banco, é que
+      faz isso. Também não é nota fiscal e não substitui NFC-e.
+    </p>
+  </form>
+</section>
+
+<!-- jsPDF servido do próprio domínio, não de CDN. Enquanto vinha do
+     cdnjs, o comprovante dependia de um terceiro responder: bloqueador de
+     anúncio, DNS de operadora, rede corporativa ou simples instabilidade
+     derrubavam o botão sem qualquer sinal na tela além de "não foi gerado".
+     Local, só falha se o site inteiro falhar. -->
+<script src="assets/js/jspdf.umd.min.js" defer></script>
+<script type="module" src="assets/js/app.js"></script>
+
+<!-- Dados estruturados (schema.org). Isto é o que alimenta a busca LOCAL:
+     o bloco à direita do Google com endereço, telefone e horário, e o
+     "perto de mim" no Maps. Texto na página o Google interpreta por
+     conta própria e erra; aqui ele lê o endereço como endereço.
+     Mantenha em sincronia com config.js — estas informações estão
+     declaradas em dois lugares, e esse é o preço de não ter servidor. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  "@id": "https://espoletagastronomia.com.br/#negocio",
+  "name": "Espoleta Gastronomia",
+  "description": "Salgados e empadas em Brasília. Linha integral de massa podre, linha Cafés e opções congeladas, com entrega na Asa Norte e no Distrito Federal.",
+  "url": "https://espoletagastronomia.com.br/",
+  "telephone": "+5561998352232",
+  "priceRange": "R$",
+  "currenciesAccepted": "BRL",
+  "paymentAccepted": "Pix, dinheiro, cartão",
+  "servesCuisine": ["Salgados", "Empadas", "Comida brasileira"],
+  "keywords": "salgados, salgados Brasília, salgados Asa Norte, salgados integrais, salgados de massa podre, salgados congelados, salgados prontos, empadas, entrega",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "CLN 109 Bloco C",
+    "addressLocality": "Brasília",
+    "addressRegion": "DF",
+    "addressCountry": "BR"
+  },
+  "areaServed": [
+    { "@type": "City", "name": "Brasília" },
+    { "@type": "AdministrativeArea", "name": "Distrito Federal" }
+  ],
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "opens": "10:00",
+    "closes": "18:00"
+  }],
+  "sameAs": ["https://www.instagram.com/espoletagastronomia/"],
+  "hasMenu": {
+    "@type": "Menu",
+    "hasMenuSection": [
+      {
+        "@type": "MenuSection",
+        "name": "Linha Integrais",
+        "description": "Empadas e salgados de massa integral. Produção de segunda a quarta, entrega às quintas e sextas."
+      },
+      {
+        "@type": "MenuSection",
+        "name": "Linha Cafés",
+        "description": "Salgados finos de massa podre: kibes, esfirras e empadas. Produção e entrega de segunda a sexta."
+      }
+    ]
+  }
+}
+</script>
+
+</body>
+</html>

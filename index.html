@@ -287,7 +287,7 @@
   <form class="form" id="form-pedido" novalidate>
     <label class="campo">
       <span>Nome</span>
-      <input type="text" id="nome" name="nome" autocomplete="name" required>
+      <input type="text" id="nome" name="nome" autocomplete="name" maxlength="60" required>
     </label>
 
     <label class="campo">
@@ -311,7 +311,7 @@
     <label class="campo">
       <span id="rotulo-documento">CPF</span>
       <input type="text" id="documento" name="documento" inputmode="numeric"
-             autocomplete="on" aria-describedby="ajuda-documento" required>
+             autocomplete="on" maxlength="18" aria-describedby="ajuda-documento" required>
       <small class="campo__ajuda" id="ajuda-documento"></small>
     </label>
 
@@ -357,7 +357,7 @@
 
     <label class="campo" id="campo-endereco">
       <span>Endereço</span>
-      <input type="text" id="endereco" name="endereco" autocomplete="street-address" placeholder="Quadra, bloco, apartamento">
+      <input type="text" id="endereco" name="endereco" autocomplete="street-address" maxlength="120" placeholder="Quadra, bloco, apartamento">
     </label>
 
     <p class="retirada-aviso" id="retirada-aviso" hidden></p>
@@ -390,7 +390,7 @@
 
     <label class="campo">
       <span>Observações</span>
-      <textarea id="observacoes" rows="3" placeholder="Embalagem separada, ponto de referência…"></textarea>
+      <textarea id="observacoes" rows="3" maxlength="300" placeholder="Embalagem separada, ponto de referência…"></textarea>
     </label>
 
     <!-- O formulário volta preenchido na próxima visita. Quem guarda CPF e
@@ -424,7 +424,7 @@
      derrubavam o botão sem qualquer sinal na tela além de "não foi gerado".
      Local, só falha se o site inteiro falhar. -->
 <script src="assets/js/jspdf.umd.min.js?v=e53ce4fa" defer></script>
-<script src="assets/js/espoleta.js?v=a60a7e2c" defer></script>
+<script src="assets/js/espoleta.js?v=3ce761dd" defer></script>
 
 <!-- Dados estruturados (schema.org). Isto é o que alimenta a busca LOCAL:
      o bloco à direita do Google com endereço, telefone e horário, e o

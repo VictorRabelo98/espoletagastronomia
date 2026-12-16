@@ -194,6 +194,7 @@ return { MUNICIPIOS, REGIOES, GERADO_EM, municipioDe, regiaoDe };
 
 const M_cep = (function () {
 const { municipioDe, regiaoDe } = M_ceps_base;
+
 /**
  * CEP: máscara, consulta e tradução para uma das localidades atendidas.
  *
@@ -1265,6 +1266,7 @@ return { RISCOS, RISCO_PX, CHEF_ESCALA, CHEF_CAIXA, JUNTAS, esfumacado, RAZAO_CO
 
 const M_intro = (function () {
 const { RISCOS, RISCO_PX, CHEF_ESCALA, JUNTAS } = M_marca;
+
 /**
  * Intro do herói: a persona entra andando desde a borda da tela, a fumaça
  * acompanha, ela para exatamente onde mora na assinatura e o resto da marca
@@ -1878,6 +1880,7 @@ return { inicializar, remedir };
 
 const M_interface = (function () {
 const tema = M_tema;
+
 /**
  * Controles de navegação da interface: carrossel de categorias, botão
  * flutuante de tema e botão de voltar ao topo.
@@ -2569,6 +2572,7 @@ return { inicializar, aberto, abrir, fechar };
 
 const M_agenda = (function () {
 const { CALENDARIO, HORARIOS } = M_config;
+
 /**
  * Agendamento: para quando o cliente quer o pedido.
  *
@@ -3002,6 +3006,7 @@ return { iniciar, evento };
 
 const M_confirmacao = (function () {
 const { RISCOS, RISCO_PX, esfumacado } = M_marca;
+
 /**
  * Confirmação de item adicionado.
  *
@@ -3301,6 +3306,7 @@ return { voar };
 const M_catalogo = (function () {
 const { brl, TEXTOS } = M_config;
 const { icone } = M_pictogramas;
+
 
 
 
@@ -3867,6 +3873,12 @@ const analytics = M_analytics;
 
 
 
+
+
+
+
+
+
 let item = null;
 let qtd = 1;
 
@@ -4217,6 +4229,8 @@ const { LOGOTIPO, LOGOTIPO_PROPORCAO } = M_marca_pdf;
 
 
 
+
+
 // Paleta oficial do manual, em RGB para o jsPDF.
 // O cupom usa a versão amarela: campo Amarelo Espoleta com lettering
 // em preto. O ciano não entra aqui porque o jsPDF não faz o contorno
@@ -4525,6 +4539,7 @@ const { descreverEscolhas } = M_carrinho;
 
 
 
+
 // Alguns clientes truncam deep links muito longos. Mantemos folga.
 const LIMITE = 1500;
 
@@ -4706,13 +4721,7 @@ return { montarTexto, montarLink, abrir, abrirDuvida };
 })();
 
 const M_app = (function () {
-const { LOJA, ENTREGAS, PAGAMENTOS, TIPOS_CLIENTE, tipoCliente,
-         AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA,
-         AVISO_ENTREGA_INTEGRAL, CALENDARIO,
-         MODO_TESTE, MODO_DEMO, TEXTOS, statusLoja, brl,
-         HORARIO_RESUMO, ENTREGA_RESUMO, DESPEDIDA, numeroDestino,
-         LOCALIDADES, faixaDaLocalidade, localidade, RETIRADA_ENDERECO,
-         distanciaDaLocalidade } = M_config;
+const { LOJA, ENTREGAS, PAGAMENTOS, TIPOS_CLIENTE, tipoCliente, AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA, AVISO_ENTREGA_INTEGRAL, CALENDARIO, MODO_TESTE, MODO_DEMO, TEXTOS, statusLoja, brl, HORARIO_RESUMO, ENTREGA_RESUMO, DESPEDIDA, numeroDestino, LOCALIDADES, faixaDaLocalidade, localidade, RETIRADA_ENDERECO, distanciaDaLocalidade } = M_config;
 const { ondeEstou, emLinhaReta, ateALoja, formatarKm } = M_distancia;
 const cep = M_cep;
 const doc = M_documento;
@@ -4731,6 +4740,24 @@ const { conjunto, logotipo } = M_marca;
 const intro = M_intro;
 const cenario = M_cenario;
 const cadastro = M_cadastro;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -5894,9 +5921,34 @@ function montarPedido() {
   };
 }
 
+/**
+ * Trava entre um envio e o seguinte.
+ *
+ * Toque duplo em celular não é descuido, é o normal — e, sem trava, cada
+ * toque montava um pedido NOVO: três toques geravam ESP-0001, ESP-0002 e
+ * ESP-0003, três abas e três mensagens para o mesmo pedido. A loja recebia
+ * três números sem saber se eram três pedidos, e a numeração ficava com
+ * buracos porque o sequencial avança a cada um.
+ *
+ * Dois segundos e meio cobrem a repetição acidental sem atrapalhar quem
+ * precisa reenviar de verdade — se o WhatsApp não abriu, por exemplo.
+ */
+let envioTravado = false;
+
+function travarEnvio() {
+  envioTravado = true;
+  for (const b of [el.enviar, el.baixar]) if (b) b.disabled = true;
+  setTimeout(() => {
+    envioTravado = false;
+    for (const b of [el.enviar, el.baixar]) if (b) b.disabled = false;
+  }, 2500);
+}
+
 function finalizar(destino) {
+  if (envioTravado) return;
   const pedido = montarPedido();
   if (!pedido) return;
+  travarEnvio();
 
   // Grava aqui também, e não só no `change` de cada campo: quem preenche e
   // aperta enviar sem tirar o foco do último campo não dispara `change`
