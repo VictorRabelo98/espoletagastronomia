@@ -37,6 +37,22 @@ export const LOJA = {
 };
 
 /**
+ * Crédito de autoria — quem desenhou e produziu a peça. Fica FORA de `LOJA`
+ * de propósito: não é dado da loja, é assinatura do autor, igual à lateral
+ * do folder impresso. A Marilze não precisa editar isto.
+ *
+ * O e-mail está partido em duas metades e só é juntado em tempo de execução,
+ * dentro do `montarCreditoRodape()`. Endereço publicado inteiro no HTML é
+ * varrido por robô de spam em questão de semanas; partido, não existe como
+ * texto contínuo nem no HTML nem no bundle. O mesmo motivo pelo qual o
+ * telefone e o Instagram do rodapé também são montados por JavaScript.
+ */
+export const AUTORIA = {
+  emailUsuario: 'victor.vrc.pro',
+  emailDominio: 'gmail.com'
+};
+
+/**
  * Pedido mínimo por tipo de cliente, em UNIDADES — não em reais. Quem compra
  * salgado compra por cento, então a conta que importa é quantas unidades
  * entram na caixa.

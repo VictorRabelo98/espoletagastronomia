@@ -470,6 +470,22 @@ const LOJA = {
 };
 
 /**
+ * Crédito de autoria — quem desenhou e produziu a peça. Fica FORA de `LOJA`
+ * de propósito: não é dado da loja, é assinatura do autor, igual à lateral
+ * do folder impresso. A Marilze não precisa editar isto.
+ *
+ * O e-mail está partido em duas metades e só é juntado em tempo de execução,
+ * dentro do `montarCreditoRodape()`. Endereço publicado inteiro no HTML é
+ * varrido por robô de spam em questão de semanas; partido, não existe como
+ * texto contínuo nem no HTML nem no bundle. O mesmo motivo pelo qual o
+ * telefone e o Instagram do rodapé também são montados por JavaScript.
+ */
+const AUTORIA = {
+  emailUsuario: 'victor.vrc.pro',
+  emailDominio: 'gmail.com'
+};
+
+/**
  * Pedido mínimo por tipo de cliente, em UNIDADES — não em reais. Quem compra
  * salgado compra por cento, então a conta que importa é quantas unidades
  * entram na caixa.
@@ -799,7 +815,7 @@ const brl = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL'
 });
 
-return { MODO_TESTE, MODO_DEMO, LOJA, TIPOS_CLIENTE, AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA, tipoCliente, TAXA_MINIMA_ENTREGA, TEXTOS, ENTREGAS, RETIRADA_ENDERECO, LOCALIDADES, distanciaDaLocalidade, faixaDaLocalidade, localidade, PAGAMENTOS, PIX, HORARIOS, ENTREGA_INICIO, HORARIO_RESUMO, ENTREGA_RESUMO, CALENDARIO, AVISO_ENTREGA_INTEGRAL, DESPEDIDA, hora, statusLoja, numeroDestino, brl };
+return { MODO_TESTE, MODO_DEMO, LOJA, AUTORIA, TIPOS_CLIENTE, AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA, tipoCliente, TAXA_MINIMA_ENTREGA, TEXTOS, ENTREGAS, RETIRADA_ENDERECO, LOCALIDADES, distanciaDaLocalidade, faixaDaLocalidade, localidade, PAGAMENTOS, PIX, HORARIOS, ENTREGA_INICIO, HORARIO_RESUMO, ENTREGA_RESUMO, CALENDARIO, AVISO_ENTREGA_INTEGRAL, DESPEDIDA, hora, statusLoja, numeroDestino, brl };
 })();
 
 const M_documento = (function () {
@@ -4900,7 +4916,7 @@ return { montarTexto, montarLink, abrir, abrirDuvida };
 })();
 
 const M_app = (function () {
-const { LOJA, ENTREGAS, PAGAMENTOS, TIPOS_CLIENTE, tipoCliente, AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA, AVISO_ENTREGA_INTEGRAL, CALENDARIO, MODO_TESTE, MODO_DEMO, TEXTOS, statusLoja, brl, HORARIO_RESUMO, ENTREGA_RESUMO, DESPEDIDA, numeroDestino, LOCALIDADES, faixaDaLocalidade, localidade, RETIRADA_ENDERECO, distanciaDaLocalidade } = M_config;
+const { LOJA, AUTORIA, ENTREGAS, PAGAMENTOS, TIPOS_CLIENTE, tipoCliente, AVISO_PRECO, AVISO_ATACADO, AVISO_ENTREGA_CONSULTA, AVISO_ENTREGA_INTEGRAL, CALENDARIO, MODO_TESTE, MODO_DEMO, TEXTOS, statusLoja, brl, HORARIO_RESUMO, ENTREGA_RESUMO, DESPEDIDA, numeroDestino, LOCALIDADES, faixaDaLocalidade, localidade, RETIRADA_ENDERECO, distanciaDaLocalidade } = M_config;
 const { ondeEstou, emLinhaReta, ateALoja, formatarKm } = M_distancia;
 const cep = M_cep;
 const doc = M_documento;
@@ -5020,6 +5036,7 @@ const el = {
   cookies: $('#rever-cookies'),
   zapRodape: $('#zap-rodape'),
   instagramRodape: $('#instagram-rodape'),
+  creditoEmail: $('#credito-email'),
   rodapeHorario: $('#rodape-horario'),
   rodapeEntrega: $('#rodape-entrega'),
   rodapeIntegral: $('#rodape-integral'),
@@ -5066,6 +5083,7 @@ async function boot() {
   el.ano.textContent = new Date().getFullYear();
   montarZapRodape();
   montarInstagramRodape();
+  montarCreditoRodape();
   if (el.cookies) {
     el.cookies.addEventListener('click', (e) => {
       e.preventDefault();
@@ -5279,6 +5297,28 @@ function montarInstagramRodape() {
   el2.textContent = `@${arroba}`;
   el2.href = `https://instagram.com/${arroba}`;
   el2.setAttribute('aria-label', `Instagram da loja: @${arroba}`);
+}
+
+/**
+ * Crédito de autoria no rodapé — o mesmo da lateral do folder impresso.
+ *
+ * O endereço não existe escrito por inteiro em lugar nenhum do que vai para
+ * o ar: `AUTORIA` guarda usuário e domínio separados e a junção acontece
+ * aqui, em tempo de execução. Robô de spam que varre o HTML ou o bundle à
+ * procura de `algo@algo` não encontra nada. Mesma razão do telefone e do
+ * Instagram serem montados por JavaScript, logo acima.
+ *
+ * Sem JavaScript o rótulo e o "VRC." continuam escritos, só o endereço fica
+ * de fora — e um site cujo catálogo inteiro é montado por JavaScript não
+ * teria nada a mostrar nesse cenário de qualquer forma.
+ */
+function montarCreditoRodape() {
+  const alvo = el.creditoEmail;
+  if (!alvo || !AUTORIA.emailUsuario || !AUTORIA.emailDominio) return;
+  const endereco = `${AUTORIA.emailUsuario}@${AUTORIA.emailDominio}`;
+  alvo.textContent = endereco;
+  alvo.href = `mailto:${endereco}`;
+  alvo.setAttribute('aria-label', `E-mail do autor do site: ${endereco}`);
 }
 
 function montarGuia() {

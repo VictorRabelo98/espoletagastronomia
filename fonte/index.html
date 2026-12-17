@@ -224,6 +224,28 @@
         O resumo gerado neste site registra o pedido. Não comprova pagamento e não tem valor fiscal.
       </p>
       <p class="rodape__nota">© <span id="ano"></span> Espoleta Gastronomia · <button type="button" class="rodape__link" id="rever-cookies">Cookies</button></p>
+
+      <!-- Crédito de autoria, o mesmo da lateral do folder impresso.
+           A partir de 75rem ele SAI daqui e vai para a calha esquerda — é a
+           faixa de 15% que o conteúdo deixa vazia nessa largura, e no trecho
+           do catálogo, que é a maior parte da rolagem, essa calha é campo
+           liso. Abaixo de 75rem não existe calha, e ele fica aqui mesmo, no
+           fecho do rodapé.
+
+           CUIDADO: o salto para a calha é `position: fixed`. Se um dia o
+           rodapé ganhar `transform`, `filter`, `contain` ou `will-change`,
+           ele passa a ser o contêiner do fixed e o crédito volta para dentro
+           do rodapé sem erro nenhum no console. -->
+      <p class="credito">
+        <span class="credito__rotulo">Design e produção</span>
+        <span class="credito__marca">VRC.</span>
+        <!-- Quebra de linha do flex, só no celular. Precisa ser um elemento
+             de verdade: pseudo-elemento de um item não vira item do mesmo
+             flex, e `flex-basis: 100%` no próprio link esticaria a área
+             clicável de ponta a ponta da tela. -->
+        <span class="credito__quebra" aria-hidden="true"></span>
+        <a class="credito__email" id="credito-email" href="#"></a>
+      </p>
     </div>
   </div>
 </footer>

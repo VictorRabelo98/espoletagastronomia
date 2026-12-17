@@ -1562,6 +1562,76 @@ body.com-barra .rodape__interno { padding-bottom: calc(2.3rem + 6rem); }
 }
 .rodape__fim .rodape__obs { margin-top: 0; }
 
+/* ---------- crédito de autoria ---------- */
+
+/* Tratamento tipográfico igual ao da lateral do folder: caixa alta, corpo
+   pequeno, entreletra aberta. O e-mail é a exceção — endereço em caixa alta
+   fica ilegível e não se parece com um endereço. */
+.credito {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.1rem 0.45rem;
+  margin: 1rem 0 0;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+  opacity: 0.74;
+}
+.credito__marca { font-weight: 700; letter-spacing: 0.14em; }
+.credito__email {
+  color: inherit;
+  text-transform: none;
+  letter-spacing: 0.015em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.credito:hover,
+.credito:focus-within { opacity: 1; }
+
+/* NO CELULAR o e-mail desce para a própria linha. Não é estética: o botão
+   flutuante de versão é fixo no canto inferior ESQUERDO, e com a página
+   rolada até o fim ele caía exatamente sobre o começo do crédito — numa só
+   linha o texto tem 355px e invade o canto do botão. Quebrado em duas, cada
+   linha é curta o bastante para ficar inteira no meio da tela, fora do
+   alcance do botão em qualquer estado (com o pedido aberto ele sobe ainda
+   mais, então não adianta resolver por folga embaixo). */
+.credito__quebra { display: none; }
+@media (max-width: 55.99rem) {
+  .credito__quebra { display: block; flex-basis: 100%; height: 0; margin: 0; }
+}
+
+/* NA CALHA, a partir do notebook. O conteúdo recua para 70vw e sobram 15vw
+   de cada lado; `left: 7.5vw` é o meio da calha esquerda e o `-50%` do
+   `translate` tira a própria largura da conta.
+
+   `vertical-rl` + `rotate(180deg)` dá a leitura de baixo para cima, que é a
+   convenção para texto na margem ESQUERDA — no folder o crédito está na
+   direita, onde a rotação é a oposta.
+
+   z-index 5: acima do fundo da página e abaixo de tudo o que é controle —
+   barra (20), tarja (30), véu (40). Com painel aberto o véu cobre o crédito,
+   que é o certo, e o `isolarFundo()` o torna inerte junto com o rodapé. */
+@media (min-width: 75rem) {
+  .credito {
+    position: fixed;
+    left: 7.5vw;
+    top: 50%;
+    z-index: 5;
+    translate: -50% -50%;
+    rotate: 180deg;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin: 0;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    opacity: 0.6;
+  }
+}
+
 /* ---------- barra do pedido ---------- */
 
 .barra {

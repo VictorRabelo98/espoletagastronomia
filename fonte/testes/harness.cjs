@@ -5,7 +5,10 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = '/home/claude/fonte/site';
+// A pasta que o `build-site.py` gera, ao lado desta. Caminho derivado do
+// próprio arquivo: fixo e absoluto, ele apontava para uma árvore antiga
+// depois que o fonte passou a morar dentro do repositório.
+const BASE = path.join(__dirname, '..', 'site');
 const ORIGEM = 'https://espoletagastronomia.com.br/';
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
