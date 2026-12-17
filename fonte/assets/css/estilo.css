@@ -265,6 +265,12 @@ body.travado { overflow: hidden; }
    Painel aberto, ele sai da tela. O flutuante de versão já saía sozinho. */
 body.travado .subir,
 body.travado .flutuante { visibility: hidden; }
+
+/* A tarja fica fora do caminho enquanto houver painel aberto. Ela é `fixed`
+   no pé da tela, exatamente onde o `.painel` coloca os controles, e roubava
+   o clique do `+`, do `−` e do "Adicionar ao pedido". Um toque mirando o
+   produto acertava "Aceitar" — e aceite por engano não é aceite. */
+body.travado .tarja { visibility: hidden; }
 h1, h2, h3 { font-weight: 600; letter-spacing: -0.005em; }   /* 600 SemiBold: subtítulos e nomes */
 
 .sr-only {
@@ -1560,7 +1566,12 @@ body.com-barra .rodape__interno { padding-bottom: calc(2.3rem + 6rem); }
 
 .barra {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  /* `--tarja-altura` é escrita pelo consentimento.js enquanto a tarja está
+     na tela, e zerada quando ela sai. Sem este deslocamento a tarja cobria
+     a barra do pedido — e, como nenhum painel está aberto nesse momento, o
+     `body.travado` acima não alcança o caso. Quem acabasse de pôr o
+     primeiro item no carrinho não conseguia abrir o pedido. */
+  left: 0; right: 0; bottom: var(--tarja-altura, 0px);
   z-index: 30;
   display: flex;
   align-items: center;
@@ -1586,7 +1597,7 @@ body.com-barra .rodape__interno { padding-bottom: calc(2.3rem + 6rem); }
 @media (min-width: 56rem) {
   .barra {
     max-width: 26rem;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + var(--tarja-altura, 0px));
     padding: 1rem 1.6rem;
     border: 2px solid var(--divisao);
     border-radius: var(--pill);
@@ -1630,13 +1641,13 @@ body.com-barra .rodape__interno { padding-bottom: calc(2.3rem + 6rem); }
 @media (max-width: 55.99rem) {
   .flutuante {
     left: max(0.9rem, env(safe-area-inset-left));
-    bottom: calc(1.1rem + env(safe-area-inset-bottom));
+    bottom: calc(1.1rem + env(safe-area-inset-bottom) + var(--tarja-altura, 0px));
   }
 
   /* Com itens no pedido a barra ocupa o rodapé; o botão sobe para não
      ficar por baixo dela. */
   body.com-barra .flutuante {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    bottom: calc(5.75rem + env(safe-area-inset-bottom) + var(--tarja-altura, 0px));
   }
 }
 
@@ -2468,6 +2479,12 @@ body.loja-fechada .botao--principal:not(.duvidas__enviar) {
 }
 
 .tarja--visivel { transform: translateY(0); }
+
+.barra, .flutuante { transition: bottom 0.24s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .barra, .flutuante { transition: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tarja { transition: none; }

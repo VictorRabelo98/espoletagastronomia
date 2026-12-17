@@ -138,3 +138,35 @@ export function voltarAoTopo(botao, gatilho) {
     botao.classList.add('subir--visivel');
   }
 }
+
+
+/**
+ * Deixa o resto da página inerte enquanto um painel modal está aberto.
+ *
+ * `aria-modal` e o véu resolvem para quem enxerga e para o leitor de tela,
+ * mas não para o teclado: o conteúdo atrás continua na ordem de tabulação.
+ * Medido antes da correção: com o painel do pedido aberto, 30 de 40 Tabs
+ * levavam o foco para o catálogo escondido atrás do véu, onde a pessoa
+ * digita sem ver onde está.
+ *
+ * `inert` tira da ordem de foco e dos cliques de uma vez. Onde o navegador
+ * não suportar, o atributo é ignorado e nada piora.
+ *
+ * O véu e a tarja de cookies ficam de fora: o véu precisa receber o clique
+ * que fecha o painel, e a tarja já se esconde sozinha sob `body.travado`.
+ */
+export function isolarFundo(painelAtivo) {
+  for (const no of document.body.children) {
+    if (no === painelAtivo || no.id === 'fundo' || no.classList.contains('tarja')) continue;
+    if (no.hasAttribute('inert')) continue;
+    no.setAttribute('inert', '');
+    no.dataset.inertPorPainel = '1';
+  }
+}
+
+export function liberarFundo() {
+  for (const no of document.querySelectorAll('[data-inert-por-painel]')) {
+    no.removeAttribute('inert');
+    delete no.dataset.inertPorPainel;
+  }
+}

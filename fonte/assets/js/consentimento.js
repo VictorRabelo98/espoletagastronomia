@@ -47,7 +47,34 @@ function gravar(valor) {
   } catch { /* sem storage, a decisão vale só para esta visita */ }
 }
 
+/**
+ * Publica a altura da tarja numa variável CSS.
+ *
+ * A barra do pedido e o botão flutuante são `fixed` no pé da tela, na mesma
+ * faixa que a tarja ocupa. Sem esta medida a tarja cobria os dois, e quem
+ * acabara de pôr o primeiro item no carrinho não conseguia abrir o pedido
+ * sem responder antes — com o agravante de que o toque mirado na barra
+ * acertava um dos botões de resposta.
+ *
+ * É medido em tempo real porque a altura muda: o texto quebra em telas
+ * estreitas e os botões passam a ocupar uma linha própria.
+ */
+function medir(tarja) {
+  const aplicar = () => document.documentElement.style.setProperty(
+    '--tarja-altura', Math.ceil(tarja.getBoundingClientRect().height) + 'px');
+  aplicar();
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(aplicar);
+    ro.observe(tarja);
+    return () => { ro.disconnect(); };
+  }
+  window.addEventListener('resize', aplicar);
+  return () => window.removeEventListener('resize', aplicar);
+}
+
 function fechar(tarja) {
+  if (tarja.__parar) tarja.__parar();
+  document.documentElement.style.setProperty('--tarja-altura', '0px');
   tarja.classList.remove('tarja--visivel');
   // Espera a transição antes de tirar do DOM, senão a tarja some com um
   // corte seco no meio da animação.
@@ -85,8 +112,10 @@ function montar() {
   // Dois quadros antes de animar: no mesmo quadro em que o elemento entra
   // no DOM o navegador não tem estado anterior para interpolar, e a
   // transição simplesmente não acontece.
-  requestAnimationFrame(() => requestAnimationFrame(
-    () => tarja.classList.add('tarja--visivel')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    tarja.classList.add('tarja--visivel');
+    tarja.__parar = medir(tarja);
+  }));
   return tarja;
 }
 

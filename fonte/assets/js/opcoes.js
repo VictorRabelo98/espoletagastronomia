@@ -1,3 +1,4 @@
+import * as interfaceUI from './interface.js';
 import { brl } from './config.js';
 import { icone } from './pictogramas.js';
 import { pictoDaCategoria, precoDe, tipoAtivoId, retrato, fotosDe } from './catalogo.js';
@@ -71,6 +72,7 @@ export function abrir(produto) {
   el.painel.hidden = false;
   el.fundo.hidden = false;
   document.body.classList.add('travado');
+  interfaceUI.isolarFundo(el.painel);
   sincronizar();
   el.painel.focus();
 }
@@ -79,6 +81,7 @@ export function fechar() {
   el.painel.hidden = true;
   el.fundo.hidden = true;
   document.body.classList.remove('travado');
+  interfaceUI.liberarFundo();
   item = null;
   if (aoFechar) aoFechar();
 }

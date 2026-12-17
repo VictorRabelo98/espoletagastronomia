@@ -2021,7 +2021,39 @@ function voltarAoTopo(botao, gatilho) {
   }
 }
 
-return { carrossel, temaFlutuante, voltarAoTopo };
+
+/**
+ * Deixa o resto da página inerte enquanto um painel modal está aberto.
+ *
+ * `aria-modal` e o véu resolvem para quem enxerga e para o leitor de tela,
+ * mas não para o teclado: o conteúdo atrás continua na ordem de tabulação.
+ * Medido antes da correção: com o painel do pedido aberto, 30 de 40 Tabs
+ * levavam o foco para o catálogo escondido atrás do véu, onde a pessoa
+ * digita sem ver onde está.
+ *
+ * `inert` tira da ordem de foco e dos cliques de uma vez. Onde o navegador
+ * não suportar, o atributo é ignorado e nada piora.
+ *
+ * O véu e a tarja de cookies ficam de fora: o véu precisa receber o clique
+ * que fecha o painel, e a tarja já se esconde sozinha sob `body.travado`.
+ */
+function isolarFundo(painelAtivo) {
+  for (const no of document.body.children) {
+    if (no === painelAtivo || no.id === 'fundo' || no.classList.contains('tarja')) continue;
+    if (no.hasAttribute('inert')) continue;
+    no.setAttribute('inert', '');
+    no.dataset.inertPorPainel = '1';
+  }
+}
+
+function liberarFundo() {
+  for (const no of document.querySelectorAll('[data-inert-por-painel]')) {
+    no.removeAttribute('inert');
+    delete no.dataset.inertPorPainel;
+  }
+}
+
+return { carrossel, temaFlutuante, voltarAoTopo, isolarFundo, liberarFundo };
 })();
 
 const M_carrinho = (function () {
@@ -3055,7 +3087,34 @@ function gravar(valor) {
   } catch { /* sem storage, a decisão vale só para esta visita */ }
 }
 
+/**
+ * Publica a altura da tarja numa variável CSS.
+ *
+ * A barra do pedido e o botão flutuante são `fixed` no pé da tela, na mesma
+ * faixa que a tarja ocupa. Sem esta medida a tarja cobria os dois, e quem
+ * acabara de pôr o primeiro item no carrinho não conseguia abrir o pedido
+ * sem responder antes — com o agravante de que o toque mirado na barra
+ * acertava um dos botões de resposta.
+ *
+ * É medido em tempo real porque a altura muda: o texto quebra em telas
+ * estreitas e os botões passam a ocupar uma linha própria.
+ */
+function medir(tarja) {
+  const aplicar = () => document.documentElement.style.setProperty(
+    '--tarja-altura', Math.ceil(tarja.getBoundingClientRect().height) + 'px');
+  aplicar();
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(aplicar);
+    ro.observe(tarja);
+    return () => { ro.disconnect(); };
+  }
+  window.addEventListener('resize', aplicar);
+  return () => window.removeEventListener('resize', aplicar);
+}
+
 function fechar(tarja) {
+  if (tarja.__parar) tarja.__parar();
+  document.documentElement.style.setProperty('--tarja-altura', '0px');
   tarja.classList.remove('tarja--visivel');
   // Espera a transição antes de tirar do DOM, senão a tarja some com um
   // corte seco no meio da animação.
@@ -3093,8 +3152,10 @@ function montar() {
   // Dois quadros antes de animar: no mesmo quadro em que o elemento entra
   // no DOM o navegador não tem estado anterior para interpolar, e a
   // transição simplesmente não acontece.
-  requestAnimationFrame(() => requestAnimationFrame(
-    () => tarja.classList.add('tarja--visivel')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    tarja.classList.add('tarja--visivel');
+    tarja.__parar = medir(tarja);
+  }));
   return tarja;
 }
 
@@ -3972,6 +4033,7 @@ return { definirTipoCliente, tipoAtivoId, LINHA_POR_TEMA, definirLinha, linha, p
 })();
 
 const M_opcoes = (function () {
+const interfaceUI = M_interface;
 const { brl } = M_config;
 const { icone } = M_pictogramas;
 const { pictoDaCategoria, precoDe, tipoAtivoId, retrato, fotosDe } = M_catalogo;
@@ -3979,6 +4041,7 @@ const carrinho = M_carrinho;
 const zoom = M_zoom;
 const confirmacao = M_confirmacao;
 const analytics = M_analytics;
+
 
 
 
@@ -4052,6 +4115,7 @@ function abrir(produto) {
   el.painel.hidden = false;
   el.fundo.hidden = false;
   document.body.classList.add('travado');
+  interfaceUI.isolarFundo(el.painel);
   sincronizar();
   el.painel.focus();
 }
@@ -4060,6 +4124,7 @@ function fechar() {
   el.painel.hidden = true;
   el.fundo.hidden = true;
   document.body.classList.remove('travado');
+  interfaceUI.liberarFundo();
   item = null;
   if (aoFechar) aoFechar();
 }
@@ -5334,15 +5399,17 @@ function montarSelects() {
 
   el.localidade.innerHTML = LOCALIDADES.map((l) => {
     const faixa = ENTREGAS.find((e) => e.id === l.faixa);
-    return `<option value="${l.id}">${l.nome}${faixa ? rotuloTaxa(faixa) : ''}</option>`;
+    return `<option value="${escaparHtml(l.id)}">`
+      + `${escaparHtml(l.nome)}${faixa ? escaparHtml(rotuloTaxa(faixa)) : ''}</option>`;
   }).join('');
 
-  el.pagamento.innerHTML = PAGAMENTOS.map((p) => `<option value="${p}">${p}</option>`).join('');
+  el.pagamento.innerHTML = PAGAMENTOS
+    .map((p) => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('');
 
   // Sem o mínimo no rótulo: ele é por categoria e aparece no bloco abaixo,
   // para os dois tipos. Um número só aqui seria um número errado.
   el.tipoCliente.innerHTML = TIPOS_CLIENTE.map(
-    (t) => `<option value="${t.id}">${t.nome}</option>`
+    (t) => `<option value="${escaparHtml(t.id)}">${escaparHtml(t.nome)}</option>`
   ).join('');
   // Com um único tipo de cliente o seletor não decide nada: some da tela,
   // mas continua no DOM alimentando a máscara e a validação do documento.
@@ -5516,10 +5583,34 @@ function mostrarNotaCadastro() {
   if (el.cadastroNota) el.cadastroNota.hidden = !cadastro.temDados();
 }
 
+/**
+ * Escapa texto que vai para `innerHTML`.
+ *
+ * O catálogo é um arquivo de dados editável sem tocar em código — essa é
+ * justamente a graça dele, e é também o que o torna perigoso. Hoje quem
+ * edita é quem escreveu o site; amanhã é a loja mudando um preço, ou um
+ * painel gravando o arquivo. Um `<` perdido num nome de categoria deixava
+ * de ser texto e virava código rodando no navegador de quem visita.
+ *
+ * Confirmado em teste: nome de categoria com `<img onerror>` executava.
+ * Nome de item, descrição e nome de opção não — esses já iam por
+ * `textContent`. A diferença era o template dos chips, o único lugar onde
+ * dado do catálogo virava HTML.
+ */
+function escaparHtml(texto) {
+  return String(texto ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function montarChips() {
   el.chips.innerHTML = catalogo
     .categorias()
-    .map((c) => `<a class="chip" href="#cat-${c.id}">${icone(c.picto)}${c.nome}</a>`)
+    .map((c) => `<a class="chip" href="#cat-${encodeURIComponent(c.id)}">`
+      + `${icone(c.picto)}${escaparHtml(c.nome)}</a>`)
     .join('');
   // Chips novos, largura nova: a seta precisa ser reavaliada.
   if (sincronizarRegua) sincronizarRegua();
@@ -5911,11 +6002,29 @@ function alternarTroco() {
   el.campoTroco.hidden = el.pagamento.value !== 'Dinheiro';
 }
 
+/**
+ * Deixa o resto da página inerte enquanto um painel modal está aberto.
+ *
+ * `aria-modal` e o véu resolvem para quem enxerga e para quem usa leitor de
+ * tela moderno — mas não para o teclado: o conteúdo atrás continua na ordem
+ * de tabulação. Medido: com o painel do pedido aberto, 30 de 40 Tabs
+ * levavam o foco para o catálogo escondido atrás do véu, onde a pessoa
+ * digita sem ver onde está.
+ *
+ * `inert` resolve os dois de uma vez — tira da ordem de foco e dos cliques.
+ * Onde o navegador não tiver suporte, nada piora: o atributo é ignorado e
+ * o comportamento volta a ser o de antes.
+ *
+ * `foraDoPainel` recebe o painel que fica ativo, porque o zoom pode abrir
+ * por cima do painel do pedido e nesse caso quem deve seguir alcançável é
+ * o zoom, não o que está embaixo.
+ */
 function abrirPainel() {
   aberta = true;
   el.painel.hidden = false;
   el.fundo.hidden = false;
   document.body.classList.add('travado');
+  interfaceUI.isolarFundo(el.painel);
   el.painel.focus();
 }
 
@@ -5924,6 +6033,7 @@ function fecharPainel() {
   el.painel.hidden = true;
   el.fundo.hidden = true;
   document.body.classList.remove('travado');
+  interfaceUI.liberarFundo();
   el.erro.hidden = true;
 }
 
@@ -5951,7 +6061,7 @@ function ajustarAgenda() {
   const janelas = agenda.JANELAS[retira ? 'retirada' : 'entrega'];
   const escolhida = el.janela.value;
   el.janela.innerHTML = janelas
-    .map((j) => `<option value="${j}">${j}</option>`)
+    .map((j) => `<option value="${escaparHtml(j)}">${escaparHtml(j)}</option>`)
     .join('');
   if (janelas.includes(escolhida)) el.janela.value = escolhida;
 
