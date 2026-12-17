@@ -3,6 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Proteção contra enquadramento.
+     Confirmado em teste: sem isto o site carrega dentro de um iframe de
+     qualquer domínio, funcional — alguém pode emoldurar o catálogo real
+     dentro de uma página própria e se passar pela loja.
+
+     No GitHub Pages não há como mandar `X-Frame-Options`, e
+     `frame-ancestors` é ignorado quando declarado em <meta>. Sobra este
+     script, e ele precisa ser INLINE e no topo do <head>: num arquivo
+     externo com `defer` o conteúdo já teria sido pintado dentro do quadro
+     do atacante antes de a checagem rodar.
+
+     Sem JavaScript nada é escondido — preferimos o site funcionando a uma
+     página em branco. -->
+<script>
+(function () {
+  if (window.top === window.self) return;
+  var raiz = document.documentElement;
+  raiz.style.visibility = 'hidden';
+  // Tentativa de arrastar o topo para cá. Medido: o Chrome recusa
+  // navegação do topo vinda de quadro de outro domínio sem gesto do
+  // usuário, então na prática isto quase nunca acontece. Fica porque
+  // funciona quando há gesto, e não custa nada quando não há.
+  try {
+    window.top.location.replace(window.self.location.href);
+  } catch (e) { /* sandbox sem allow-top-navigation */ }
+  // Esta é a proteção que de fato vale: se continuamos emoldurados, o
+  // catálogo não é servido. O atacante fica com um aviso e um link.
+  setTimeout(function () {
+    if (window.top === window.self) { raiz.style.visibility = ''; return; }
+    var alvo = 'https://espoletagastronomia.com.br/';
+    document.body.innerHTML =
+      '<div style="font:16px/1.5 system-ui,sans-serif;padding:2rem;text-align:center">'
+      + '<p>Esta p\u00e1gina est\u00e1 sendo exibida dentro de outro site.</p>'
+      + '<p><a href="' + alvo + '" target="_top" rel="noopener">Abrir o site da Espoleta Gastronomia</a></p>'
+      + '</div>';
+    raiz.style.visibility = '';
+  }, 1200);
+})();
+</script>
 <title>Espoleta Gastronomia — Salgados e Empadas em Brasília</title>
 <meta name="description" content="Salgados e empadas em Brasília: integrais de massa podre, linha Cafés e congelados. Peça pelo WhatsApp. Entrega na Asa Norte e no DF, retirada na CLN 109.">
 <link rel="canonical" href="https://espoletagastronomia.com.br/">
