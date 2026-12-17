@@ -17,7 +17,7 @@
 
 // Measurement ID do GA4, no formato G-XXXXXXXXXX. Vazio = desligado.
 // Sai do Analytics em: Admin > Streams de dados > (o stream do site).
-const MEDICAO = '';
+const MEDICAO = 'G-HB132FVJDX';
 
 // Domínios onde a medição vale. Qualquer outro lugar — file://, localhost,
 // uma prévia aberta na máquina de alguém — fica de fora.

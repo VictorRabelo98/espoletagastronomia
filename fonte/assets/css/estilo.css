@@ -2441,3 +2441,93 @@ body.loja-fechada .botao--principal:not(.duvidas__enviar) {
 @media (max-width: 26rem) {
   .campo--duplo { grid-template-columns: 1fr; }
 }
+
+/* =========  TARJA DE COOKIES  ========= */
+
+/* Fixa no pé, mas sem cobrir conteúdo: ela empurra nada e some ao responder.
+   Modal seria desproporcional — a pessoa veio ver salgado, não assinar
+   termo, e travar o site atrás de um aviso é o tipo de atrito que faz
+   fechar a aba. */
+.tarja {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 1.1rem calc(0.9rem + env(safe-area-inset-bottom));
+  background: var(--painel);
+  border-top: 1px solid var(--borda);
+  box-shadow: 0 -0.5rem 1.5rem rgba(11, 11, 11, 0.18);
+  /* Entra de baixo. `translateY` e não `bottom`: transição de transform não
+     recalcula layout, então não trepida em celular fraco. */
+  transform: translateY(110%);
+  transition: transform 0.24s ease-out;
+}
+
+.tarja--visivel { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tarja { transition: none; }
+}
+
+.tarja__texto {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--texto);
+}
+
+.tarja__acoes {
+  display: flex;
+  gap: 0.6rem;
+  flex: 0 0 auto;
+}
+
+/* Os dois botões são iguais de propósito. Destacar "Aceitar" e rebaixar
+   "Recusar" a um link cinza é o padrão escuro que a ANPD aponta como
+   irregular: a recusa precisa custar o mesmo clique. */
+.tarja__botao {
+  min-height: 2.75rem;
+  min-width: 7.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--acao);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tarja__botao:hover,
+.tarja__botao:focus-visible {
+  background: var(--acao);
+  color: var(--acao-texto);
+}
+
+.tarja__botao:active { transform: scale(0.97); }
+
+/* Botão que parece link: é ação (reabre a tarja), não navegação, então o
+   elemento certo é <button> — com <a href="#"> o leitor de tela anuncia
+   um destino que não existe. */
+.rodape__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 30rem) {
+  .tarja { justify-content: stretch; }
+  .tarja__acoes { width: 100%; }
+  .tarja__botao { flex: 1; min-width: 0; }
+}

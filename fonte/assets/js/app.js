@@ -12,6 +12,7 @@ import * as tema from './tema.js';
 import * as interfaceUI from './interface.js';
 import * as agenda from './agenda.js';
 import * as analytics from './analytics.js';
+import * as consentimento from './consentimento.js';
 import { icone } from './pictogramas.js';
 import { conjunto, logotipo } from './marca.js';
 import * as intro from './intro.js';
@@ -94,6 +95,7 @@ const el = {
   enviar: $('#enviar'),
   baixar: $('#baixar'),
   ano: $('#ano'),
+  cookies: $('#rever-cookies'),
   zapRodape: $('#zap-rodape'),
   instagramRodape: $('#instagram-rodape'),
   rodapeHorario: $('#rodape-horario'),
@@ -134,10 +136,20 @@ let avisarBusca = null;
 boot();
 
 async function boot() {
-  analytics.iniciar();
+  // O Analytics só entra com permissão. Quem já aceitou numa visita
+  // anterior não é perguntado de novo; quem ainda não respondeu vê a tarja
+  // e o gtag sequer é baixado até ela ser respondida.
+  if (consentimento.ler() === 'aceito') analytics.iniciar();
+  consentimento.perguntar(() => analytics.iniciar());
   el.ano.textContent = new Date().getFullYear();
   montarZapRodape();
   montarInstagramRodape();
+  if (el.cookies) {
+    el.cookies.addEventListener('click', (e) => {
+      e.preventDefault();
+      consentimento.reabrir();
+    });
+  }
   if (el.rodapeHorario) el.rodapeHorario.textContent = HORARIO_RESUMO;
   if (el.rodapeEntrega) el.rodapeEntrega.textContent = ENTREGA_RESUMO;
   // O rodapé é o mesmo nas duas versões da marca: quem está na amarela

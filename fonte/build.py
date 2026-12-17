@@ -20,7 +20,7 @@ import sys
 
 RAIZ = pathlib.Path(__file__).parent
 ORDEM = ['distancia', 'ceps-base', 'cep', 'config', 'documento', 'pictogramas', 'pecas', 'marca', 'intro', 'tema',
-         'cenario', 'interface', 'carrinho', 'cadastro', 'zoom', 'agenda', 'marca-pdf', 'analytics', 'confirmacao',
+         'cenario', 'interface', 'carrinho', 'cadastro', 'zoom', 'agenda', 'marca-pdf', 'analytics', 'consentimento', 'confirmacao',
          'catalogo', 'opcoes', 'comprovante', 'whatsapp', 'app']
 SAIDA = RAIZ / 'previa-espoleta.html'
 SAIDA_VEU = RAIZ / 'previa-espoleta-veu.html'
